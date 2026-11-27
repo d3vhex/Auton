@@ -64,7 +64,7 @@ spec:
         fsGroup: 0
       containers:
         - name: ollama
-          image: ollama/ollama:latest
+          image: ollama/ollama:0.5.7
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 11434

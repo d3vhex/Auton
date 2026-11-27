@@ -64,7 +64,7 @@ spec:
         fsGroup: 1000       # n8n runs as uid/gid 1000
       containers:
         - name: n8n
-          image: docker.n8n.io/n8nio/n8n:latest
+          image: docker.n8n.io/n8nio/n8n:1.78.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5678

@@ -1,6 +1,6 @@
 # Auton — Self-Healing Kubernetes Platform
 
-[![CI](https://github.com/d3vhec/gpu-k3d-test/actions/workflows/ci.yaml/badge.svg)](https://github.com/d3vhec/gpu-k3d-test/actions/workflows/ci.yaml)
+[![CI](https://github.com/d3vhex/Auton/actions/workflows/ci.yaml/badge.svg)](https://github.com/d3vhex/Auton/actions/workflows/ci.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/release/python-3120/)
 
@@ -125,12 +125,14 @@ EOF
 | Test suite | Scope | Status |
 |------------|-------|--------|
 | **Unit tests** | 744 tests, no cluster | ✅ CI |
-| **Live API tests** | 45 tests, requires cluster | ✅ Local |
-| **E2E (OOM self-heal)** | Creates real workload | ✅ Local |
-| **GPU offload** | Requires AMD GPU + model | ✅ Local |
 | **UI smoke** | Headless Chrome, no JS errors | ✅ CI |
 | **Helm lint + chart sync** | Manifest drift prevention | ✅ CI |
+| **Live API tests** | 45 tests, requires cluster + token | ✅ Local |
+| **E2E (OOM self-heal)** | Creates real workload | ✅ Local |
+| **GPU offload** | Requires AMD GPU + model | ✅ Local |
 | **Install verify** | 29 checks on live cluster | ✅ Local |
+
+> **Note:** The 63 live/E2E/GPU/install tests in `test_qa_comprehensive.py` require a running k3d cluster with AMD GPU, Ollama model, Redis, and auth token (`AUTON_LIVE_TESTS=1`). They are intentionally excluded from GitHub Actions CI (`--ignore=tests/test_qa_comprehensive.py`) because CI runners lack GPU and cluster infrastructure. Run them locally with `make test-live`, `make test-e2e`, etc.
 
 Run locally:
 

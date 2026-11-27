@@ -23,7 +23,7 @@ data:
   # The flat key is the quick switch: one `kubectl patch` flips the mode.
   mode: "safe-auto"
   policy.json: |
-
+    
     {
       "approval_tiers": [
         3
