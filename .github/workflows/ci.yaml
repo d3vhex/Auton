@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit Tests (Hermetic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: mcp/requirements.txt
+
+      - name: Install dependencies
+        working-directory: mcp
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pre-commit yamllint
+
+      - name: Run unit tests
+        working-directory: mcp
+        run: |
+          python -m pytest tests/ -q --ignore=tests/test_qa_comprehensive.py
+
+  static-checks:
+    name: Static & Manifest Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck yamllint
+
+      - name: Pre-commit hooks
+        working-directory: mcp
+        run: |
+          python -m pre_commit run --all-files
+
+      - name: ShellCheck (scripts)
+        run: |
+          shellcheck -x scripts/*.sh
+
+      - name: Yamllint (yamls/)
+        run: |
+          yamllint -c .yamllint.yaml yamls/
+
+  ui-contract:
+    name: UI Contract Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@latest
+
+      - name: Install Python deps
+        working-directory: mcp
+        run: |
+          pip install --quiet selenium webdriver-manager
+
+      - name: Build UI test image
+        run: |
+          docker build -t auton:local ./mcp
+
+      - name: Start API stub
+        working-directory: mcp
+        run: |
+          AGENT_AUTH_DISABLED=1 AGENT_WORKSPACE=/tmp/ui-test \
+          python -m http.server 8080 --directory ui &
+          sleep 2
+
+      - name: Run UI smoke tests
+        working-directory: mcp
+        run: |
+          python tests/test_ui_smoke.py
+
+  verify-manifests:
+    name: Helm Lint & Chart Sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.0
+
+      - name: Helm lint
+        run: |
+          helm lint charts/auton-chart
+
+      - name: Chart sync check
+        run: |
+          bash scripts/sync-yamls.sh --check
+
+  # Note: Live/E2E/GPU/Install tests require AUTON_LIVE_TESTS=1 and are NOT run in CI
+  # They require a running k3d cluster with AMD GPU, Ollama model, and auth token
+  # Run locally: export AGENT_API_TOKEN=... && make test-live
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true

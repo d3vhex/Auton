@@ -326,7 +326,7 @@ policy:
 
 ollama:
   enabled: false
-  image: ollama/ollama:latest
+  image: ollama/ollama:0.5.7
   imagePullPolicy: IfNotPresent
   model: qwen2.5-coder:7b-instruct
   # Pull the model into the PVC after install/upgrade. This is idempotent.
@@ -364,7 +364,7 @@ ollama:
 
 n8n:
   enabled: false
-  image: docker.n8n.io/n8nio/n8n:latest
+  image: docker.n8n.io/n8nio/n8n:1.78.1
   imagePullPolicy: IfNotPresent
   persistence:
     existingClaim: ""

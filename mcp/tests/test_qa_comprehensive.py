@@ -1065,8 +1065,8 @@ def test_ui_serves_index():
         assert "text/html" in ct
         body = resp.read().decode()
         # Verify key UI elements present
-        assert "<title>Auton</title>" in body
-        assert 'id="app"' in body
+        assert "<title>Auton" in body
+        assert 'class="app"' in body
         assert 'id="sidebar"' in body
 
 

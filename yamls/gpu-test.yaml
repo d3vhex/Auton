@@ -7,7 +7,7 @@ spec:
   restartPolicy: Never
   containers:
   - name: rocm-test-container
-    image: rocm/rocm-terminal:latest
+    image: rocm/rocm-terminal:v6.2
     command: ["rocminfo"]
     env:
     - name: HSA_OVERRIDE_GFX_VERSION
