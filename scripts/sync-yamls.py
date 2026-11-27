@@ -213,7 +213,10 @@ def _sort_key(chunk: str) -> tuple:
 def render_file(chunks: list[str]) -> str:
     """The text of one generated file."""
     body = "\n---\n".join(sorted(chunks, key=_sort_key))
-    return f"{BANNER}\n{body}\n"
+    # Strip trailing whitespace from each line to avoid pre-commit failures
+    lines = body.splitlines()
+    cleaned = "\n".join(line.rstrip() for line in lines)
+    return f"{BANNER}\n{cleaned}\n"
 
 
 def write_all(files: dict[str, list[str]], out_dir: pathlib.Path = YAMLS) -> dict:

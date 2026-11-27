@@ -6,7 +6,7 @@
     "auton-apps.yaml": "2b06064ea599eaf61225ad2ac3a168bda42726258180cd2f9c5bb2773c890a6b",
     "auton-model.yaml": "76cf2a866696338e0f8ec5724b5c87b811c84c8c449a77980cc8047b170924bc",
     "auton-ops-deployment.yaml": "d09106e9adc04ce428e2c5dd901bf216724087d30b6af9e1a181374b7ee55810",
-    "auton-policy.yaml": "2e3f28a01b30f7864d9c303c1c67de1ed77e4a3298d13e635a07f14fa47cbdd1",
+    "auton-policy.yaml": "37fdd36e78fbaf0cdf56a0721a917a33984c87e90d5aab9ba619e2fdbd264909",
     "auton-rbac-write.yaml": "9a95463f0cd1503f18cb8b8732985afa29bcaa76bdc02b340d33b16d851aa6bb",
     "auton-rbac.yaml": "fdf7f0b20565aabeb708671df850831e2d3bc3321b787d81e1b13900eff2665d",
     "auton-scanner-deployment.yaml": "6450c1713f9c99f4c98f446a2e9fe5497b4f542d02bcecaf82ae12a69fca7a40",
