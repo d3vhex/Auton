@@ -27,14 +27,14 @@ spec:
           capabilities:
             drop: ["ALL"]
         volumeMounts:
-          - name: dp
-            mountPath: /var/lib/kubelet/device-plugins
-          - name: sys
-            mountPath: /sys
-      volumes:
         - name: dp
-          hostPath:
-            path: /var/lib/kubelet/device-plugins
+          mountPath: /var/lib/kubelet/device-plugins
         - name: sys
-          hostPath:
-            path: /sys
+          mountPath: /sys
+      volumes:
+      - name: dp
+        hostPath:
+          path: /var/lib/kubelet/device-plugins
+      - name: sys
+        hostPath:
+          path: /sys

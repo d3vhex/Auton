@@ -32,6 +32,59 @@ os.environ.setdefault("AGENT_K8S_WRITE", "1")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 
+# ---------------------------------------------------------------------------
+# Pytest markers for test categorization
+# ---------------------------------------------------------------------------
+# live:     requires a running cluster with port-forwards, auth token
+# e2e:      creates/updates real workloads in auton-apps (destructive)
+# install:  requires helm, kubectl, cluster access
+# ui:       requires headless Chrome, serves UI, checks JS console
+# destructive: modifies cluster state beyond repair path (creates deployments)
+# gpu:      requires AMD GPU and Ollama with loaded model
+# ---------------------------------------------------------------------------
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "live: requires live cluster with port-forwards and auth")
+    config.addinivalue_line("markers", "e2e: creates real workloads in auton-apps (destructive)")
+    config.addinivalue_line("markers", "install: requires helm, kubectl, cluster access")
+    config.addinivalue_line("markers", "ui: requires headless Chrome, serves UI, checks JS")
+    config.addinivalue_line("markers", "destructive: modifies cluster state beyond repair path")
+    config.addinivalue_line("markers", "gpu: requires AMD GPU and Ollama with loaded model")
+    config.addinivalue_line("markers", "agent: requires agent to process tasks (slow, uses LLM)")
+
+
+def _live_tests_enabled() -> bool:
+    """Check if live tests should run via environment variable."""
+    return os.environ.get("AUTON_LIVE_TESTS", "0") == "1"
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip live/e2e/install/ui/gpu/agent tests unless explicitly enabled."""
+    if _live_tests_enabled():
+        return  # Run all tests when explicitly enabled
+
+    skip_live = pytest.mark.skip(reason="live tests require AUTON_LIVE_TESTS=1")
+    skip_e2e = pytest.mark.skip(reason="e2e tests require AUTON_LIVE_TESTS=1")
+    skip_install = pytest.mark.skip(reason="install tests require AUTON_LIVE_TESTS=1")
+    skip_ui = pytest.mark.skip(reason="ui tests require AUTON_LIVE_TESTS=1")
+    skip_gpu = pytest.mark.skip(reason="gpu tests require AUTON_LIVE_TESTS=1")
+    skip_agent = pytest.mark.skip(reason="agent tests require AUTON_LIVE_TESTS=1")
+
+    for item in items:
+        if "live" in item.keywords:
+            item.add_marker(skip_live)
+        elif "e2e" in item.keywords:
+            item.add_marker(skip_e2e)
+        elif "install" in item.keywords:
+            item.add_marker(skip_install)
+        elif "ui" in item.keywords:
+            item.add_marker(skip_ui)
+        elif "gpu" in item.keywords:
+            item.add_marker(skip_gpu)
+        elif "agent" in item.keywords:
+            item.add_marker(skip_agent)
+
+
 def _empty(directory: pathlib.Path) -> None:
     for child in directory.iterdir():
         if child.is_dir() and not child.is_symlink():

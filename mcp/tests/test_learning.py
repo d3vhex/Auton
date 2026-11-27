@@ -587,4 +587,3 @@ def test_the_learning_endpoint_can_be_filtered(api):
     assert status == 200
     assert len(payload["outcomes"]) == 1
     assert payload["outcomes"][0]["cause"] == "oom"
-

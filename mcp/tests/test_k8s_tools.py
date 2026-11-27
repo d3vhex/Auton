@@ -366,4 +366,3 @@ def test_exec_blocked_in_read_only_mode(monkeypatch, calls):
     out = _err(k8s_tools.k8s_exec("api-1", "env"))
     assert "disabled" in out["error"]
     assert calls == []
-

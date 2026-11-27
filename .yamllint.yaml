@@ -1,0 +1,72 @@
+# yamllint configuration for Auton Platform
+# Extends default with platform-specific rules
+
+extends: default
+
+rules:
+  # Line length - allow longer lines for K8s manifests
+  line-length:
+    max: 160
+    level: warning
+
+  # Indentation - 2 spaces for K8s/Helm
+  indentation:
+    spaces: 2
+    indent-sequences: consistent
+
+  # Allow truthy values without quotes in K8s manifests
+  truthy:
+    allowed-values: ["true", "false", "yes", "no", "on", "off"]
+    level: warning
+
+  # Allow empty values in some cases
+  empty-values:
+    forbid-in-block-mappings: false
+    forbid-in-flow-mappings: false
+
+  # Key ordering - not strict for K8s manifests
+  key-ordering: disable
+
+  # Comments - allow inline comments
+  comments:
+    require-starting-space: false
+    min-spaces-from-content: 1
+
+  # Document start - not required for K8s
+  document-start: disable
+
+  # Allow multiple documents in K8s manifests
+  document-end: disable
+
+  # Trailing spaces
+  trailing-spaces: enable
+
+  # Empty lines
+  empty-lines:
+    max: 2
+    max-start: 0
+    max-end: 1
+
+  # Brackets - allow inline for simple K8s objects
+  brackets: disable
+
+  # Colons
+  colons:
+    max-spaces-before: 0
+    max-spaces-after: 1
+
+  # Commas
+  commas: enable
+
+  # Hyphens
+  hyphens: enable
+
+  # Quotes - prefer single quotes but allow double (yamllint 1.38+)
+  # quotes:
+  #   required: only-when-needed
+
+  # New line at end of file
+  new-line-at-end-of-file: enable
+
+  # New lines
+  new-lines: enable

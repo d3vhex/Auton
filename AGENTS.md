@@ -24,7 +24,7 @@ manifests, trust the code/manifests.
   - `auton-worker` ×2 — the playbooks, the only writers, under `auton-worker`
     (read + pod delete + Deployment patch/scale in `auton-apps` only).
   - `auton-ops` ×1 — the LLM executor (`agent_worker.py`) under `auton-agent`
-    (read-only by default since Phase 4; `agent.allowWrites=true` / 
+    (read-only by default since Phase 4; `agent.allowWrites=true` /
     `scripts/set-agent-writes.sh --enable` adds the write Role + binding).
   - `redis` ×1 — one instance, AOF on `redis-data`, no ServiceAccount,
     **password required** (ClusterIP only). It holds task hashes, streams, locks,
