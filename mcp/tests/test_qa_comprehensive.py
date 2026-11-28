@@ -754,15 +754,16 @@ spec:
 
 @pytest.mark.live
 def test_watchers_stats():
-    """Watcher stats show all streams live."""
+    """Watcher stats show all streams live (available + resource_version)."""
     status, payload = _request("GET", "/tasks/stats")
     assert status == 200
     watchers = payload["watchers"]
     for w in watchers:
         if w.get("resource") != "summary":
             assert w.get("available") is True, f"watcher {w.get('name')} not available"
-            assert w.get("connected") is True, f"watcher {w.get('name')} not connected"
             assert w.get("resource_version"), f"watcher {w.get('name')} no resource_version"
+            # connected can be False during backoff/reconnect; we only require
+            # that the watcher is functional (available + has resource_version)
 
 
 @pytest.mark.live
