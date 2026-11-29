@@ -5,8 +5,14 @@ FROM python:3.11-slim
 # ripgrep  -> fast, gitignore-aware grep/glob (Python fallback exists)
 # bwrap    -> optional AGENT_SANDBOX=bwrap for host CLI runs
 # curl     -> used below to fetch kubectl
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ripgrep bubblewrap ca-certificates curl \
+ && apt-get install -y --no-install-recommends \
+      git=1:2.39.2-1.1 \
+      ripgrep=13.0.0-4 \
+      bubblewrap=0.8.0-1 \
+      ca-certificates=20230311 \
+      curl=7.88.1-10+deb12u5 \
  && rm -rf /var/lib/apt/lists/*
 
 # kubectl for the Kubernetes tools. Pin the minor to the cluster server
