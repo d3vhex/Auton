@@ -8,11 +8,11 @@ FROM python:3.11-slim
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      git=1:2.39.2-1.1 \
-      ripgrep=13.0.0-4 \
-      bubblewrap=0.8.0-1 \
-      ca-certificates=20230311 \
-      curl=7.88.1-10+deb12u5 \
+      git=1:2.47.3-0+deb13u1 \
+      ripgrep=14.1.1-1+b4 \
+      bubblewrap=0.12.0-1~deb13u1 \
+      ca-certificates=20250419+deb13u1 \
+      curl=8.14.1-2+deb13u7 \
  && rm -rf /var/lib/apt/lists/*
 
 # kubectl for the Kubernetes tools. Pin the minor to the cluster server

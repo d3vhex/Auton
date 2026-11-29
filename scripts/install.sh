@@ -348,7 +348,7 @@ fi
 
 check "Redis answers PING (authenticated)" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
-  'REDISCLI_AUTH="$(cat /etc/auton-redis/password)" redis-cli ping | grep -qx PONG'
+  "REDISCLI_AUTH=\"$(cat /etc/auton-redis/password)\" redis-cli ping | grep -qx PONG"
 
 check "Redis rejects an unauthenticated client" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
@@ -405,8 +405,8 @@ assert d.get("enabled") is True, d.get("error")
 print(d["stats"]["outcomes"])'
 
 check "the worker and the API share the learning store (Phase 7)" \
-  bash -c 'kubectl -n "$0" exec deploy/auton-worker -- test -d /workspace/.ops/learning &&
-            kubectl -n "$0" exec deploy/auton -- test -d /workspace/.ops/learning' "$NS"
+  bash -c "kubectl -n \"\$0\" exec deploy/auton-worker -- test -d /workspace/.ops/learning &&
+            kubectl -n \"\$0\" exec deploy/auton -- test -d /workspace/.ops/learning" "$NS"
 
 # D5: the Prometheus exposition must be served, in the right content type,
 # and it must need the token.
@@ -442,46 +442,46 @@ r=urllib.request.Request("http://127.0.0.1:8080/provider",headers={"Authorizatio
 print(json.load(urllib.request.urlopen(r, timeout=5))["provider"])'
 
 check "agent cannot read secrets (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i get secrets --as=system:serviceaccount:auton:auton-agent | grep -qx no' "$NS"
+  bash -c "kubectl -n \"\$0\" auth can-i get secrets --as=system:serviceaccount:auton:auton-agent | grep -qx no" "$NS"
 
 check "API identity cannot list pods (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i list pods --as=system:serviceaccount:auton:auton-api | grep -qx no' "$NS"
+  bash -c "kubectl -n \"\$0\" auth can-i list pods --as=system:serviceaccount:auton:auton-api | grep -qx no" "$NS"
 
 check "scanner cannot patch deployments (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i patch deployments --as=system:serviceaccount:auton:auton-scanner | grep -qx no' "$APPS_NS"
+  bash -c "kubectl -n \"\$0\" auth can-i patch deployments --as=system:serviceaccount:auton:auton-scanner | grep -qx no" "$APPS_NS"
 
 check "worker cannot patch auton (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i patch deployments --as=system:serviceaccount:auton:auton-worker | grep -qx no' "$NS"
+  bash -c "kubectl -n \"\$0\" auth can-i patch deployments --as=system:serviceaccount:auton:auton-worker | grep -qx no" "$NS"
 
 check "worker can patch auton-apps (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i patch deployments --as=system:serviceaccount:auton:auton-worker | grep -qx yes' "$APPS_NS"
+  bash -c "kubectl -n \"\$0\" auth can-i patch deployments --as=system:serviceaccount:auton:auton-worker | grep -qx yes" "$APPS_NS"
 
 check "scanner may watch pods (RBAC)" \
-  bash -c 'kubectl -n "$0" auth can-i watch pods --as=system:serviceaccount:auton:auton-scanner | grep -qx yes' "$APPS_NS"
+  bash -c "kubectl -n \"\$0\" auth can-i watch pods --as=system:serviceaccount:auton:auton-scanner | grep -qx yes" "$APPS_NS"
 
 if [[ "$ALLOW_WRITES" == 1 ]]; then
   check "executor may write (RBAC, Phase 4 --allow-writes)" \
-    bash -c 'kubectl -n "$0" auth can-i patch deployments --as=system:serviceaccount:auton:auton-agent | grep -qx yes' "$APPS_NS"
+    bash -c "kubectl -n \"\$0\" auth can-i patch deployments --as=system:serviceaccount:auton:auton-agent | grep -qx yes" "$APPS_NS"
 else
   check "executor is read-only (RBAC, Phase 4)" \
-    bash -c 'kubectl -n "$0" auth can-i patch deployments --as=system:serviceaccount:auton:auton-agent | grep -qx no' "$APPS_NS"
+    bash -c "kubectl -n \"\$0\" auth can-i patch deployments --as=system:serviceaccount:auton:auton-agent | grep -qx no" "$APPS_NS"
 fi
 
 check "executor may still read (RBAC, Phase 4)" \
-  bash -c 'kubectl -n "$0" auth can-i get pods --as=system:serviceaccount:auton:auton-agent | grep -qx yes' "$APPS_NS"
+  bash -c "kubectl -n \"\$0\" auth can-i get pods --as=system:serviceaccount:auton:auton-agent | grep -qx yes" "$APPS_NS"
 
 check "the scanner watches the API server" \
-  bash -c 'for _ in $(seq 1 30); do
-  if kubectl -n "$0" exec deploy/auton -- python -c \
-    "import json,os,urllib.request
-r=urllib.request.Request(\"http://127.0.0.1:8080/tasks/stats\",headers={\"Authorization\":\"Bearer \"+os.environ[\"AGENT_API_TOKEN\"]})
+  bash -c "for _ in \$(seq 1 30); do
+  if kubectl -n \"\$0\" exec deploy/auton -- python -c \
+    \"import json,os,urllib.request
+r=urllib.request.Request(\\\"http://127.0.0.1:8080/tasks/stats\\\",headers={\\\"Authorization\\\":\\\"Bearer \"+os.environ[\\\"AGENT_API_TOKEN\\\"]})
 d=json.load(urllib.request.urlopen(r, timeout=5))
-streams=[w for w in d.get(\"watchers\",[]) if w.get(\"resource\") in (\"pods\",\"deployments\")]
-assert streams, \"no watcher stream is published\"
-assert any(w.get(\"available\") for w in streams), \"no watcher is available\"
-print(len(streams))" >/dev/null 2>&1; then exit 0; fi
+streams=[w for w in d.get(\\\"watchers\\\",[]) if w.get(\\\"resource\\\") in (\\\"pods\\\",\\\"deployments\\\")]
+assert streams, \\\"no watcher stream is published\\\"
+assert any(w.get(\\\"available\\\") for w in streams), \\\"no watcher is available\\\"
+print(len(streams))\" >/dev/null 2>&1; then exit 0; fi
   sleep 2
-done; exit 1' "$NS"
+done; exit 1" "$NS"
 
 # D6: the platform talks to the API server directly over HTTPS. The checks
 # below prove that the direct client is present and used, and that the watch
