@@ -348,7 +348,7 @@ fi
 
 check "Redis answers PING (authenticated)" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
-  "REDISCLI_AUTH=\"$(cat /etc/auton-redis/password)\" redis-cli ping | grep -qx PONG"
+  'REDISCLI_AUTH="$(cat /etc/auton-redis/password)" redis-cli ping | grep -qx PONG'
 
 check "Redis rejects an unauthenticated client" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
@@ -471,17 +471,14 @@ check "executor may still read (RBAC, Phase 4)" \
   bash -c "kubectl -n \"\$0\" auth can-i get pods --as=system:serviceaccount:auton:auton-agent | grep -qx yes" "$APPS_NS"
 
 check "the scanner watches the API server" \
-  bash -c "for _ in \$(seq 1 30); do
-  if kubectl -n \"\$0\" exec deploy/auton -- python -c \
-    \"import json,os,urllib.request
-r=urllib.request.Request(\\\"http://127.0.0.1:8080/tasks/stats\\\",headers={\\\"Authorization\\\":\\\"Bearer \"+os.environ[\\\"AGENT_API_TOKEN\\\"]})
+  kubectl -n "$NS" exec deploy/auton -- python -c \
+    'import json,os,urllib.request
+r=urllib.request.Request("http://127.0.0.1:8080/tasks/stats",headers={"Authorization":"Bearer "+os.environ["AGENT_API_TOKEN"]})
 d=json.load(urllib.request.urlopen(r, timeout=5))
-streams=[w for w in d.get(\\\"watchers\\\",[]) if w.get(\\\"resource\\\") in (\\\"pods\\\",\\\"deployments\\\")]
-assert streams, \\\"no watcher stream is published\\\"
-assert any(w.get(\\\"available\\\") for w in streams), \\\"no watcher is available\\\"
-print(len(streams))\" >/dev/null 2>&1; then exit 0; fi
-  sleep 2
-done; exit 1" "$NS"
+streams=[w for w in d.get("watchers",[]) if w.get("resource") in ("pods","deployments")]
+assert streams, "no watcher stream is published"
+assert any(w.get("available") for w in streams), "no watcher is available"
+print(len(streams))'
 
 # D6: the platform talks to the API server directly over HTTPS. The checks
 # below prove that the direct client is present and used, and that the watch
