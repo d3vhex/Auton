@@ -348,7 +348,7 @@ fi
 
 check "Redis answers PING (authenticated)" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
-  'REDISCLI_AUTH="$(cat /etc/auton-redis/password)" redis-cli ping | grep -qx PONG'
+  "REDISCLI_AUTH=\"\$(cat /etc/auton-redis/password)\" redis-cli ping | grep -qx PONG"
 
 check "Redis rejects an unauthenticated client" \
   kubectl -n "$NS" exec deploy/redis -- sh -c \
