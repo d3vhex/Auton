@@ -1,0 +1,15 @@
+{{- if .Values.monitoring.grafanaDashboard.enabled -}}
+{{- $dashboard := .Values.monitoring.grafanaDashboard -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $dashboard.name }}
+  namespace: {{ $dashboard.namespace }}
+  labels:
+    {{- range $k, $v := $dashboard.labels }}
+    {{ $k }}: {{ $v | quote }}
+    {{- end }}
+data:
+  auton-dashboard.json: |
+{{ .Files.Get "monitoring/grafana-dashboard.json" | indent 4 }}
+{{- end -}}

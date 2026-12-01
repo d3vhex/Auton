@@ -1,0 +1,276 @@
+{{- if .Values.monitoring.prometheusRule.enabled -}}
+{{- $labels := .Values.monitoring.prometheusRule.labels -}}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: auton-alerts
+  namespace: {{ .Values.monitoring.prometheusRule.namespace }}
+  labels:
+    {{- range $k, $v := $labels }}
+    {{ $k }}: {{ $v | quote }}
+    {{- end }}
+spec:
+  groups:
+  - name: auton.rules
+    interval: 30s
+    rules:
+    # ---------------------------------------------------------------------
+    # Critical: Platform health
+    # ---------------------------------------------------------------------
+    - alert: AutonDown
+      expr: |
+        auton_up == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Auton API is down"
+        description: "Auton API has been unreachable for 1 minute. Check pod status in namespace 'auton'."
+
+    - alert: AutonAPIHighErrorRate
+      expr: |
+        rate(auton_http_responses_total{code=~"5.."}[5m]) / rate(auton_http_responses_total[5m]) > 0.05
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton API high 5xx error rate"
+        description: "Auton API 5xx error rate is above 5% for 2 minutes."
+
+    # ---------------------------------------------------------------------
+    # Queue health
+    # ---------------------------------------------------------------------
+    - alert: AutonQueueDepthHigh
+      expr: |
+        auton_queue_depth{queue="repair", stream="critical"} > 10
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton repair queue critical stream backing up"
+        description: "Critical repair queue has {{`{{ $value }}`}} tasks waiting for > 5 minutes."
+
+    - alert: AutonQueueDepthNormalHigh
+      expr: |
+        auton_queue_depth{queue="repair", stream="normal"} > 50
+      for: 10m
+      labels:
+        severity: info
+      annotations:
+        summary: "Auton repair queue normal stream backing up"
+        description: "Normal repair queue has {{`{{ $value }}`}} tasks waiting for > 10 minutes."
+
+    - alert: AutonAgentQueueStuck
+      expr: |
+        auton_queue_depth{queue="agent"} > 5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton agent queue stuck"
+        description: "Operator tasks queue has {{`{{ $value }}`}} tasks waiting for > 5 minutes."
+
+    - alert: AutonOldestTaskAgeHigh
+      expr: |
+        auton_queue_oldest_task_age_seconds > 300
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton task stuck in queue"
+        description: "Oldest task in queue has been waiting for {{`{{ $value | humanizeDuration }}`}}."
+
+    # ---------------------------------------------------------------------
+    # Watcher health (Phase 3 / D6)
+    # ---------------------------------------------------------------------
+    - alert: AutonWatcherUnavailable
+      expr: |
+        auton_watch_available == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Auton watcher unavailable"
+        description: "Watcher for {{`{{ $labels.resource }}`}} in {{`{{ $labels.namespace }}`}} is unavailable. Scanner will fall back to polling."
+
+    - alert: AutonWatcherReconnectHigh
+      expr: |
+        rate(auton_watch_reconnects_total[5m]) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton watcher frequent reconnects"
+        description: "Watcher {{`{{ $labels.resource }}`}} in {{`{{ $labels.namespace }}`}} is reconnecting frequently ({{`{{ $value }}`}}/sec)."
+
+    - alert: AutonWatcherErrorsHigh
+      expr: |
+        rate(auton_watch_errors_total[5m]) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton watcher errors"
+        description: "Watcher {{`{{ $labels.resource }}`}} in {{`{{ $labels.namespace }}`}} has high error rate ({{`{{ $value }}`}}/sec)."
+
+    # ---------------------------------------------------------------------
+    # Incident health
+    # ---------------------------------------------------------------------
+    - alert: AutonIncidentsUnresolved
+      expr: |
+        auton_incidents{state=~"TRIAGING|DIAGNOSING|PLANNING|POLICY_CHECK|QUEUED|EXECUTING|VERIFYING|AWAITING_APPROVAL"} > 10
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton many unresolved incidents"
+        description: "{{`{{ $value }}`}} incidents are stuck in non-terminal states for > 10 minutes."
+
+    - alert: AutonIncidentsFailed
+      expr: |
+        increase(auton_incidents{state="FAILED"}[1h]) > 5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton incident failures increasing"
+        description: "{{`{{ $value }}`}} incidents failed in the last hour."
+
+    - alert: AutonIncidentsNeedsHuman
+      expr: |
+        increase(auton_incidents{state="NEEDS_HUMAN"}[1h]) > 3
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton incidents needing human intervention"
+        description: "{{`{{ $value }}`}} incidents escalated to NEEDS_HUMAN in the last hour."
+
+    # ---------------------------------------------------------------------
+    # Approval health
+    # ---------------------------------------------------------------------
+    - alert: AutonApprovalsPendingOld
+      expr: |
+        auton_approvals{status="pending"} and auton_approval_age_seconds > 3600
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton approval pending > 1 hour"
+        description: "Approval {{`{{ $labels.approval_id }}`}} for incident {{`{{ $labels.incident_id }}`}} has been pending for > 1 hour."
+
+    - alert: AutonApprovalsPendingMany
+      expr: |
+        auton_approvals{status="pending"} > 5
+      for: 5m
+      labels:
+        severity: info
+      annotations:
+        summary: "Auton many pending approvals"
+        description: "{{`{{ $value }}`}} approval requests are pending."
+
+    # ---------------------------------------------------------------------
+    # Learning health
+    # ---------------------------------------------------------------------
+    - alert: AutonLearningQuarantined
+      expr: |
+        increase(auton_learning_adaptations_total{adaptation="quarantine"}[1h]) > 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton workload quarantined"
+        description: "Workload {{`{{ $labels.namespace }}`}}/{{`{{ $labels.resource }}`}} has been quarantined after repeated repair failures."
+
+    - alert: AutonLearningProfilesHigh
+      expr: |
+        auton_learning_profiles > 40
+      for: 10m
+      labels:
+        severity: info
+      annotations:
+        summary: "Auton learning profiles near limit"
+        description: "{{`{{ $value }}`}} learning profiles (limit 50). Old profiles may be evicted."
+
+    # ---------------------------------------------------------------------
+    # Policy health
+    # ---------------------------------------------------------------------
+    - alert: AutonPolicyDisabled
+      expr: |
+        auton_policy_info{mode="disabled"} == 1
+      for: 5m
+      labels:
+        severity: info
+      annotations:
+        summary: "Auton policy is disabled"
+        description: "Autonomous repairs are disabled. All incidents will go to NEEDS_HUMAN."
+
+    - alert: AutonPolicyObserveOnly
+      expr: |
+        auton_policy_info{mode="observe-only"} == 1
+      for: 5m
+      labels:
+        severity: info
+      annotations:
+        summary: "Auton policy is observe-only"
+        description: "Autonomous repairs are in observe-only mode. Incidents are detected but not repaired."
+
+    # ---------------------------------------------------------------------
+    # Job/Task health
+    # ---------------------------------------------------------------------
+    - alert: AutonJobsRunningHigh
+      expr: |
+        auton_jobs_running > 10
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton many concurrent jobs"
+        description: "{{`{{ $value }}`}} agent jobs running concurrently."
+
+    # ---------------------------------------------------------------------
+    # Direct Kubernetes API transport (D6)
+    # ---------------------------------------------------------------------
+    - alert: AutonK8sFallbackActive
+      expr: |
+        increase(auton_k8s_transport_total{transport="kubectl"}[5m]) > 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton using kubectl fallback"
+        description: "Kubernetes API direct client failed, falling back to kubectl. Check API server connectivity."
+
+    - alert: AutonK8sDirectErrors
+      expr: |
+        rate(auton_k8s_transport_total{transport="direct", outcome="error"}[5m]) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton direct K8s API errors"
+        description: "Direct Kubernetes API client has error rate {{`{{ $value }}`}}/sec."
+
+    # ---------------------------------------------------------------------
+    # Resource saturation
+    # ---------------------------------------------------------------------
+    - alert: AutonProcessMemoryHigh
+      expr: |
+        (process_resident_memory_bytes / 1024 / 1024) > 500
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton process memory high"
+        description: "Auton API process using {{`{{ $value | humanize }}`}} memory."
+
+    - alert: AutonProcessCPUHigh
+      expr: |
+        rate(process_cpu_seconds_total[5m]) > 2
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Auton process CPU high"
+        description: "Auton API process using {{`{{ $value }}`}} CPU cores."
+{{- end -}}

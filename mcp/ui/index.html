@@ -2217,6 +2217,23 @@ async function showIncident(id) {
         ["verification", plan.verification],
         ["rollback", plan.rollback && plan.rollback.note],
       ]));
+
+      // Patch preview button
+      const previewBtn = el("button", "sm ghost", "Show patch preview");
+      previewBtn.addEventListener("click", async () => {
+        previewBtn.disabled = true;
+        previewBtn.textContent = "Loading...";
+        try {
+          const preview = await apiJson("/incidents/" + encodeURIComponent(id) + "/patch-preview");
+          showPatchPreview(preview, card);
+        } catch (e) {
+          toast("Failed to load patch preview: " + e.message, "bad");
+        } finally {
+          previewBtn.disabled = false;
+          previewBtn.textContent = "Show patch preview";
+        }
+      });
+      card.appendChild(previewBtn);
     }
 
     if (rec.timeline && rec.timeline.length) {
@@ -2252,6 +2269,110 @@ async function showIncident(id) {
   } catch (e) {
     toast(e.message, "bad");
   }
+}
+
+function showPatchPreview(preview, parentCard) {
+  // Remove existing preview if any
+  const existing = parentCard.querySelector(".patch-preview");
+  if (existing) existing.remove();
+
+  const previewDiv = el("div", "patch-preview");
+  previewDiv.style.marginTop = "var(--s4)";
+  previewDiv.style.padding = "var(--s3)";
+  previewDiv.style.border = "1px solid var(--border)";
+  previewDiv.style.borderRadius = "var(--r-md)";
+  previewDiv.style.background = "var(--surface)";
+
+  const title = el("div", "section-title", "patch preview");
+  previewDiv.appendChild(title);
+
+  // Diff summary
+  if (preview.diff) {
+    const diffDiv = el("div", "box");
+    diffDiv.style.marginBottom = "var(--s3)";
+    diffDiv.style.fontFamily = "var(--mono)";
+    diffDiv.style.fontSize = "0.9em";
+    diffDiv.textContent = preview.diff;
+    previewDiv.appendChild(diffDiv);
+  }
+
+  // Kubectl command
+  if (preview.kubectl_command) {
+    const cmdLabel = el("div", "section-title", "kubectl command");
+    previewDiv.appendChild(cmdLabel);
+    const cmdDiv = el("div", "box");
+    cmdDiv.style.marginBottom = "var(--s3)";
+    cmdDiv.style.fontFamily = "var(--mono)";
+    cmdDiv.style.fontSize = "0.85em";
+    cmdDiv.style.whiteSpace = "pre-wrap";
+    cmdDiv.style.wordBreak = "break-word";
+    cmdDiv.textContent = preview.kubectl_command;
+    previewDiv.appendChild(cmdDiv);
+
+    // Copy button
+    const copyBtn = el("button", "sm", "Copy to clipboard");
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(preview.kubectl_command);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => copyBtn.textContent = "Copy to clipboard", 2000);
+    });
+    previewDiv.appendChild(copyBtn);
+  }
+
+  // Patch JSON (if available)
+  if (preview.patch_json) {
+    const jsonLabel = el("div", "section-title", "patch JSON (merge)");
+    previewDiv.appendChild(jsonLabel);
+    const jsonDiv = el("div", "box");
+    jsonDiv.style.marginBottom = "var(--s3)";
+    jsonDiv.style.fontFamily = "var(--mono)";
+    jsonDiv.style.fontSize = "0.8em";
+    jsonDiv.style.maxHeight = "200px";
+    jsonDiv.style.overflow = "auto";
+    jsonDiv.textContent = JSON.stringify(preview.patch_json, null, 2);
+    previewDiv.appendChild(jsonDiv);
+  }
+
+  // Rollback info
+  if (preview.rollback && preview.rollback.note) {
+    const rbLabel = el("div", "section-title", "rollback");
+    previewDiv.appendChild(rbLabel);
+    const rbDiv = el("div", "box");
+    rbDiv.style.marginBottom = "var(--s3)";
+    rbDiv.style.fontSize = "0.9em";
+    rbDiv.textContent = preview.rollback.note;
+    previewDiv.appendChild(rbDiv);
+  }
+
+  // Reversible indicator
+  if (preview.reversible !== undefined) {
+    const revDiv = el("div", "kv");
+    revDiv.appendChild(el("dt", null, "reversible"));
+    revDiv.appendChild(el("dd", null, preview.reversible ? "yes" : "no"));
+    previewDiv.appendChild(revDiv);
+  }
+
+  // Expected effect and verification
+  if (preview.expected_effect) {
+    const effDiv = el("div", "kv");
+    effDiv.appendChild(el("dt", null, "expected effect"));
+    effDiv.appendChild(el("dd", null, preview.expected_effect));
+    previewDiv.appendChild(effDiv);
+  }
+  if (preview.verification) {
+    const verDiv = el("div", "kv");
+    verDiv.appendChild(el("dt", null, "verification"));
+    verDiv.appendChild(el("dd", null, preview.verification));
+    previewDiv.appendChild(verDiv);
+  }
+
+  // Close button
+  const closeBtn = el("button", "sm ghost", "Hide preview");
+  closeBtn.style.marginTop = "var(--s3)";
+  closeBtn.addEventListener("click", () => previewDiv.remove());
+  previewDiv.appendChild(closeBtn);
+
+  parentCard.appendChild(previewDiv);
 }
 
 async function loadIncidents() {
@@ -2309,6 +2430,23 @@ function approvalCard(rec) {
     detail.appendChild(el("dd", null, String(pair[1])));
   });
   if (detail.childNodes.length) card.appendChild(detail);
+
+  // Patch preview button for approvals
+  const previewBtn = el("button", "sm ghost", "Show patch preview");
+  previewBtn.addEventListener("click", async () => {
+    previewBtn.disabled = true;
+    previewBtn.textContent = "Loading...";
+    try {
+      const preview = await apiJson("/approvals/" + encodeURIComponent(rec.id) + "/patch-preview");
+      showPatchPreview(preview, card);
+    } catch (e) {
+      toast("Failed to load patch preview: " + e.message, "bad");
+    } finally {
+      previewBtn.disabled = false;
+      previewBtn.textContent = "Show patch preview";
+    }
+  });
+  card.appendChild(previewBtn);
 
   if (rec.status === "pending") {
     const row = el("div", "row");

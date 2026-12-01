@@ -447,3 +447,21 @@ serviceAccount:
 # Namespace labels applied to both created namespaces (the standard
 # app.kubernetes.io/* labels are added by the helpers).
 namespaceLabels: {}
+
+# --------------------------------------------------------------------------- #
+# Monitoring (optional, requires Prometheus Operator)
+# --------------------------------------------------------------------------- #
+monitoring:
+  # Create PrometheusRule for alerts. Requires Prometheus Operator CRD.
+  prometheusRule:
+    enabled: false
+    namespace: monitoring
+    labels:
+      app: auton
+  # Grafana dashboard JSON (ConfigMap). Requires Grafana with dashboard provisioning.
+  grafanaDashboard:
+    enabled: false
+    namespace: monitoring
+    name: auton-dashboard
+    labels:
+      grafana_dashboard: "1"

@@ -728,6 +728,141 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(200, record)
 
+    # -- patch preview ------------------------------------------------------- #
+    def _get_patch_preview(self, path: str) -> None:
+        """Return a human-readable preview of the kubectl patch for an incident or approval."""
+        # Path: /incidents/{id}/patch-preview or /approvals/{id}/patch-preview
+        parts = path.strip("/").split("/")
+        if len(parts) != 3 or parts[2] != "patch-preview":
+            self._send(404, {"error": "not found", "path": path})
+            return
+
+        resource_type = parts[0]  # "incidents" or "approvals"
+        resource_id = parts[1]
+
+        if resource_type == "incidents":
+            store = self._incident_store()
+            if store is None:
+                return
+            try:
+                record = store.get(resource_id)
+            except incidents.IncidentError as exc:
+                self._send(503, {"error": f"incident store unavailable: {exc}"})
+                return
+        elif resource_type == "approvals":
+            store = self._approval_store()
+            if store is None:
+                return
+            try:
+                record = store.get(resource_id)
+            except approvals.ApprovalError as exc:
+                self._send(503, {"error": f"approval store unavailable: {exc}"})
+                return
+        else:
+            self._send(404, {"error": "not found", "path": path})
+            return
+
+        if record is None:
+            self._send(404, {"error": f"unknown {resource_type[:-1]}", "id": resource_id})
+            return
+
+        # Get the repair plan
+        plan = record.get("repair_plan") or (record.get("plan") or {})
+        if not plan:
+            self._send(404, {"error": "no repair plan available", "id": resource_id})
+            return
+
+        preview = self._build_patch_preview(record, plan)
+        self._send(200, preview)
+
+    def _build_patch_preview(self, record: dict, plan: dict) -> dict:
+        """Build a human-readable patch preview from the repair plan."""
+        kind = plan.get("resource_kind") or record.get("kind") or "Deployment"
+        name = plan.get("resource_name") or plan.get("resource") or record.get("name") or record.get("resource")
+        namespace = plan.get("namespace") or record.get("namespace")
+        action = plan.get("action") or plan.get("root_cause")
+
+        # Build the preview based on the action type
+        preview = {
+            "id": record.get("id"),
+            "kind": kind,
+            "name": name,
+            "namespace": namespace,
+            "action": action,
+            "playbook": plan.get("playbook"),
+            "tier": plan.get("tier"),
+            "kubectl_command": "",
+            "patch_json": None,
+            "diff": "",
+            "rollback": plan.get("rollback"),
+            "reversible": plan.get("reversible"),
+            "expected_effect": plan.get("expected_effect"),
+            "verification": plan.get("verification"),
+        }
+
+        # Generate kubectl command and diff based on action
+        if action == "oom_bump_memory" or action == "increase_memory_limit":
+            # OOM: memory limit increase
+            diagnosis = record.get("diagnosis") or {}
+            current = diagnosis.get("evidence", {}).get("resources", {}).get("memory_limit")
+            container_name = plan.get("container", "main")
+            new_limit = plan.get("new_limit", "<computed>")
+            # The plan should have the new limit info
+            # We'll construct a reasonable preview
+            patch_json = json.dumps({
+                "spec": {
+                    "template": {
+                        "spec": {
+                            "containers": [{
+                                "name": container_name,
+                                "resources": {"limits": {"memory": new_limit}}
+                            }]
+                        }
+                    }
+                }
+            })
+            preview["kubectl_command"] = (
+                f'kubectl -n {namespace} patch deployment {name} '
+                f'--type=merge -p \'{patch_json}\''
+            )
+            preview["patch_json"] = json.loads(patch_json)
+            if current:
+                preview["diff"] = f"memory limit: {current} → {new_limit}"
+            else:
+                preview["diff"] = f"memory limit: <current> → {new_limit}"
+
+        elif action == "crashloop_force_delete" or action == "stuck_force_delete":
+            # Pod deletion
+            pod_name = plan.get("pod_name") or record.get("resource")
+            preview["kubectl_command"] = (
+                f'kubectl -n {namespace} delete pod {pod_name} --grace-period=0 --force'
+            )
+            preview["patch_json"] = None
+            preview["diff"] = f"force delete pod/{pod_name}"
+
+        elif action == "rollout_restart":
+            # Rollout restart
+            preview["kubectl_command"] = (
+                f'kubectl -n {namespace} rollout restart deployment/{name}'
+            )
+            preview["patch_json"] = None
+            preview["diff"] = f"rollout restart deployment/{name}"
+
+        elif action == "scale_replicas":
+            # Scale replicas
+            target = plan.get("target_replicas", 1)
+            preview["kubectl_command"] = (
+                f'kubectl -n {namespace} scale deployment/{name} --replicas={target}'
+            )
+            preview["patch_json"] = {"spec": {"replicas": target}}
+            preview["diff"] = f"replicas: <current> → {target}"
+
+        else:
+            preview["kubectl_command"] = "# Action type not recognized for preview"
+            preview["diff"] = "Unknown action type"
+
+        return preview
+
     # -- learning ---------------------------------------------------------- #
     def _learning_store(self):
         store = globals().get("LEARNING_STORE")
@@ -1134,6 +1269,9 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/incidents" or path.startswith("/incidents/"):
+            if path.endswith("/patch-preview"):
+                self._get_patch_preview(path)
+                return
             self._get_incidents(path)
             return
 
@@ -1142,6 +1280,9 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/approvals" or path.startswith("/approvals/"):
+            if path.endswith("/patch-preview"):
+                self._get_patch_preview(path)
+                return
             self._get_approvals(path)
             return
 

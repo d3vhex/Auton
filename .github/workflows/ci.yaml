@@ -69,7 +69,7 @@ jobs:
   ui-contract:
     name: UI Contract Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,15 +86,32 @@ jobs:
         run: |
           docker build -t auton:local ./mcp
 
-      - name: Start API stub
+      - name: Start real API server (auth disabled)
         working-directory: mcp
         run: |
           AGENT_AUTH_DISABLED=1 AGENT_WORKSPACE=/tmp/ui-test \
-          python -m http.server 8080 --directory ui &
-          sleep 2
+          OLLAMA_HOST=http://localhost:11434 \
+          AGENT_QUEUE=memory \
+          python agent_service.py &
+          sleep 5
+
+      - name: Verify API health
+        working-directory: mcp
+        run: |
+          for i in {1..10}; do
+            if curl -sf http://localhost:8080/health >/dev/null; then
+              echo "API healthy"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API failed to start" && exit 1
 
       - name: Run UI smoke tests
         working-directory: mcp
+        env:
+          AUTON_BASE_URL: http://localhost:8080
+          AUTON_LIVE_TESTS: "1"
         run: |
           python -m pytest tests/test_ui_smoke.py -v
 

@@ -24,7 +24,9 @@ os.environ["AGENT_AUDIT_DIR"] = str(AUDIT_DIR)
 LEARN_DIR = pathlib.Path(tempfile.mkdtemp(prefix="agent-learn-"))
 os.environ["AGENT_LEARN_DIR"] = str(LEARN_DIR)
 # The HTTP tests exercise routing, not auth; production sets AGENT_API_TOKEN.
-os.environ.setdefault("AGENT_AUTH_DISABLED", "1")
+# But for live tests we need auth enabled, so only set default when not running live tests.
+if os.environ.get("AUTON_LIVE_TESTS", "0") != "1":
+    os.environ.setdefault("AGENT_AUTH_DISABLED", "1")
 os.environ.setdefault("AGENT_K8S_ENABLED", "1")
 os.environ.setdefault("AGENT_K8S_WRITE", "1")
 
