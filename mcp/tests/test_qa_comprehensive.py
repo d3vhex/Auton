@@ -1337,6 +1337,8 @@ spec:
         capture_output=True
     )
     assert result.returncode == 0, f"create deployment failed: {result.stderr.decode()}"
+    # Wait for the pod to start and OOM
+    time.sleep(5)
 
 
 def _delete_deployment(name: str):
@@ -1350,7 +1352,7 @@ def _wait_for_incident(name: str, cause: str, timeout: float = 90) -> str | None
     while time.time() < deadline:
         status, incidents = _request("GET", "/incidents")
         if status == 200:
-            for inc in incidents:
+            for inc in incidents.get("incidents", []):
                 if inc.get("namespace") == "auton-apps" and inc.get("resource") == name and inc.get("cause") == cause:
                     return inc["id"]
         time.sleep(2)

@@ -2,35 +2,37 @@
 
 # Default: unit tests only (no cluster needed)
 test:
-	cd mcp && python -m pytest tests/ -q --ignore=tests/test_qa_comprehensive.py
+	cd mcp && /home/ogiv/.venvs/auton-agent/bin/python -m pytest tests/ -q --ignore=tests/test_qa_comprehensive.py
+
+PY := /home/ogiv/.venvs/auton-agent/bin/python
 
 # Live API tests (requires running cluster + token)
 test-live:
 	@test -n "$(AGENT_API_TOKEN)" || (echo "AGENT_API_TOKEN not set" && exit 1)
-	cd mcp && python -m pytest tests/test_qa_comprehensive.py -q -m "live and not e2e and not gpu and not install"
+	cd mcp && $(PY) -m pytest tests/test_qa_comprehensive.py -q -m "live and not e2e and not gpu and not install"
 
 # E2E destructive tests (creates real workloads)
 test-e2e:
 	@test -n "$(AGENT_API_TOKEN)" || (echo "AGENT_API_TOKEN not set" && exit 1)
-	cd mcp && python -m pytest tests/test_qa_comprehensive.py -q -m "e2e"
+	cd mcp && $(PY) -m pytest tests/test_qa_comprehensive.py -q -m "e2e"
 
 # GPU tests
 test-gpu:
 	@test -n "$(AGENT_API_TOKEN)" || (echo "AGENT_API_TOKEN not set" && exit 1)
-	cd mcp && python -m pytest tests/test_qa_comprehensive.py -q -m "gpu"
+	cd mcp && $(PY) -m pytest tests/test_qa_comprehensive.py -q -m "gpu"
 
 # Install verification tests
 test-install:
 	@test -n "$(AGENT_API_TOKEN)" || (echo "AGENT_API_TOKEN not set" && exit 1)
-	cd mcp && python -m pytest tests/test_qa_comprehensive.py -q -m "install"
+	cd mcp && $(PY) -m pytest tests/test_qa_comprehensive.py -q -m "install"
 
 # UI contract tests (headless Chrome)
 test-ui:
-	cd mcp && python -m pytest tests/test_ui_smoke.py -v
+	cd mcp && $(PY) -m pytest tests/test_ui_smoke.py -v
 
 # All quality gates
 check:
-	cd mcp && python -m pre_commit run --all-files
+	cd mcp && $(PY) -m pre_commit run --all-files
 	shellcheck -x scripts/*.sh
 	yamllint -c .yamllint.yaml yamls/
 	helm lint charts/auton-chart
