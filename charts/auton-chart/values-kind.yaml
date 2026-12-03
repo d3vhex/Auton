@@ -1,0 +1,199 @@
+# Kind-specific values for CI E2E testing
+# This configures Auton to run on kind without GPU, Ollama, or external dependencies.
+# The repair path (scanner → worker) is tested; the LLM executor is disabled.
+
+# Use memory queue backend (no Redis needed)
+queue:
+  backend: memory
+  prefix: auton
+
+# Disable Ollama (no GPU/model needed for repair path tests)
+ollama:
+  enabled: false
+
+# Disable n8n
+n8n:
+  enabled: false
+
+# Disable ops executor (LLM not needed for repair path)
+ops:
+  enabled: false
+
+# Disable ingress
+ingress:
+  enabled: false
+
+# Agent configuration for kind
+agent:
+  replicas: 1
+  allowWrites: false
+  kubernetes:
+    direct: true
+  service:
+    type: ClusterIP
+    port: 8080
+  auth:
+    create: true
+    existingSecret: ""
+    secretName: auton-api-token
+    token: ""
+  workspace:
+    existingClaim: ""
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    keep: false
+  env:
+    AGENT_QUEUE: "memory"
+    AGENT_AUTH_DISABLED: "1"
+    AGENT_WORKSPACE: "/workspace"
+    OLLAMA_HOST: "http://localhost:11434"  # unused but kept for compat
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Scanner: read-only detection
+scanner:
+  enabled: true
+  replicas: 1  # single replica for CI speed
+  interval: 30
+  dedupeWindow: 60
+  cooldown: 60
+  startupGrace: 30
+  terminationGrace: 30
+  heartbeat: /tmp/scanner-heartbeat
+  watch:
+    enabled: false  # polling is fine for CI
+    fastInterval: 30
+    fullInterval: 60
+    timeout: 60
+    minGap: 2
+    eventTtl: 300
+  namespaces:
+    - auton-apps
+  env: {}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Worker: repair playbooks
+worker:
+  enabled: true
+  replicas: 1  # single replica for CI
+  cooldown: 60
+  maxActionsPerHour: 60
+  maxMemory: 2Gi
+  maxIncidents: 500
+  pruneEvery: 60
+  dryRun: false
+  heartbeat: /tmp/worker-heartbeat
+  namespaces:
+    - auton-apps
+  apiUrl: http://auton:8080
+  uiUrl: http://auton.localhost
+  n8nWebhook: ""
+  env: {}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Learning: keep enabled but fast
+learning:
+  enabled: true
+  dir: /workspace/.ops/learning
+  minSamples: 2
+  maxStep: 1.0
+  cooldownMax: 3600
+  budgetMin: 1
+  maxEscalations: 2
+  maxOutcomes: 100
+
+# Provider: local-only (no remote calls)
+provider:
+  name: ollama
+  baseUrl: http://localhost:11434
+  model: qwen2.5-coder:7b-instruct
+  maxTokens: 1024
+  dataPolicy: local-only
+  existingSecret: ""
+  secretName: auton-model
+  apiKey: ""
+
+# Policy: safe-auto for CI
+policy:
+  create: true
+  configMapName: auton-policy
+  mode: safe-auto
+  defaultTier: 1
+  autoApproveTiers: [0, 1, 2]
+  approvalTiers: [3]
+  denyTiers: []
+  protectedNamespaces:
+    - kube-system
+    - kube-public
+    - kube-node-lease
+  protectedLabels:
+    - key: auton.io/protect
+      value: "true"
+  rules: []
+  approvalTimeoutSeconds: 300
+  maxPlanAgeSeconds: 300
+
+# Image: will be overridden by CI to use locally built image
+image:
+  repository: auton
+  tag: local
+  pullPolicy: IfNotPresent
+  imagePullSecrets: []
+
+# Redis: disabled (using memory queue)
+redis:
+  enabled: false
+
+# RBAC
+rbac:
+  create: true
+  clusterReader: true
+
+serviceAccount:
+  api:
+    create: true
+    name: auton-api
+  scanner:
+    create: true
+    name: auton-scanner
+  worker:
+    create: true
+    name: auton-worker
+  agent:
+    create: true
+    name: auton-agent
+
+namespace:
+  create: true
+  name: auton
+
+appsNamespace:
+  create: true
+  name: auton-apps

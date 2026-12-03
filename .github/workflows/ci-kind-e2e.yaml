@@ -1,0 +1,183 @@
+name: Kind E2E Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind-e2e:
+    name: Kind E2E — OOM Self-Heal
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build auton image
+        working-directory: mcp
+        run: |
+          docker build -t auton:local .
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: auton-e2e
+          image: kindest/node:v1.30.0
+          config: |
+            kind: Cluster
+            apiVersion: kind.x-k8s.io/v1alpha4
+            nodes:
+            - role: control-plane
+              extraPortMappings:
+              - containerPort: 30080
+                hostPort: 8080
+                protocol: TCP
+
+      - name: Load auton image into kind
+        run: |
+          kind load docker-image auton:local --name auton-e2e
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.0
+
+      - name: Install Auton chart
+        run: |
+          helm upgrade --install auton charts/auton-chart \
+            --namespace auton \
+            --create-namespace \
+            --values charts/auton-chart/values-kind.yaml \
+            --set image.repository=auton \
+            --set image.tag=local \
+            --set image.pullPolicy=IfNotPresent \
+            --wait --timeout=120s
+
+      - name: Wait for pods to be ready
+        run: |
+          kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
+
+      - name: Verify API health
+        run: |
+          kubectl -n auton port-forward svc/auton 8080:8080 &
+          PORT_FORWARD_PID=$!
+          sleep 5
+          for i in {1..30}; do
+            if curl -sf http://localhost:8080/health >/dev/null; then
+              echo "API healthy"
+              kill $PORT_FORWARD_PID
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API failed to start"
+          kill $PORT_FORWARD_PID
+          exit 1
+
+      - name: Run OOM self-heal test
+        env:
+          AUTON_BASE_URL: http://localhost:8080
+          AUTON_LIVE_TESTS: "1"
+          AGENT_AUTH_DISABLED: "1"
+          AGENT_WORKSPACE: /tmp/qa-workspace
+        run: |
+          kubectl -n auton port-forward svc/auton 8080:8080 &
+          PORT_FORWARD_PID=$!
+          sleep 3
+          python -m pytest mcp/tests/test_qa_comprehensive.py::test_oom_self_heal -v
+          kill $PORT_FORWARD_PID
+
+      - name: Cleanup
+        if: always()
+        run: |
+          kind delete cluster --name auton-e2e || true
+
+  kind-e2e-report:
+    name: Kind E2E — Report-Only Missing Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build auton image
+        working-directory: mcp
+        run: |
+          docker build -t auton:local .
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: auton-e2e
+          image: kindest/node:v1.30.0
+
+      - name: Load auton image into kind
+        run: |
+          kind load docker-image auton:local --name auton-e2e
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.0
+
+      - name: Install Auton chart
+        run: |
+          helm upgrade --install auton charts/auton-chart \
+            --namespace auton \
+            --create-namespace \
+            --values charts/auton-chart/values-kind.yaml \
+            --set image.repository=auton \
+            --set image.tag=local \
+            --set image.pullPolicy=IfNotPresent \
+            --wait --timeout=120s
+
+      - name: Wait for pods to be ready
+        run: |
+          kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
+
+      - name: Verify API health
+        run: |
+          kubectl -n auton port-forward svc/auton 8080:8080 &
+          PORT_FORWARD_PID=$!
+          sleep 5
+          for i in {1..30}; do
+            if curl -sf http://localhost:8080/health >/dev/null; then
+              echo "API healthy"
+              kill $PORT_FORWARD_PID
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API failed to start"
+          kill $PORT_FORWARD_PID
+          exit 1
+
+      - name: Run report-only missing image test
+        env:
+          AUTON_BASE_URL: http://localhost:8080
+          AUTON_LIVE_TESTS: "1"
+          AGENT_AUTH_DISABLED: "1"
+          AGENT_WORKSPACE: /tmp/qa-workspace
+        run: |
+          kubectl -n auton port-forward svc/auton 8080:8080 &
+          PORT_FORWARD_PID=$!
+          sleep 3
+          python -m pytest mcp/tests/test_qa_comprehensive.py::test_report_only_missing_image -v
+          kill $PORT_FORWARD_PID
+
+      - name: Cleanup
+        if: always()
+        run: |
+          kind delete cluster --name auton-e2e || true

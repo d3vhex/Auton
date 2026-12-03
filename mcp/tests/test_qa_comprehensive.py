@@ -667,7 +667,8 @@ def test_agent_k8s_diagnose():
 @pytest.mark.e2e
 @pytest.mark.destructive
 def test_oom_self_heal():
-    """Create OOM deployment → self-heal → RESOLVED."""
+    """Create OOM deployment via agent → self-heal → RESOLVED.
+    Requires ops (LLM executor) to be running."""
     manifest = """
 apiVersion: apps/v1
 kind: Deployment
@@ -707,6 +708,35 @@ spec:
     assert len(oom_incidents) > 0, "no OOM incident created"
     resolved = [i for i in oom_incidents if i.get("status") == "resolved"]
     assert len(resolved) > 0, "OOM not resolved"
+
+
+@pytest.mark.live
+@pytest.mark.kind
+@pytest.mark.e2e
+@pytest.mark.destructive
+def test_oom_self_heal_kind():
+    """Create OOM deployment directly → scanner detects → worker repairs → RESOLVED.
+    Tests the repair path without requiring the LLM executor (ops).
+    This is the kind CI test: no GPU, no Ollama, no ops pod needed."""
+    # Create OOM deployment directly via kubectl (not through agent)
+    _create_oom_deployment("qa-oom-kind", "16Mi")
+
+    # Wait for incident to be detected by scanner
+    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=120)
+    assert incident_id is not None, "OOM incident not detected by scanner"
+
+    # Wait for worker to repair it (memory limit increased)
+    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=180)
+    assert final_state == "resolved", f"OOM not resolved, final state: {final_state}"
+
+    # Verify the deployment memory limit was increased
+    status, payload = _request("GET", f"/incidents/{incident_id}")
+    assert status == 200
+    repair_plan = payload.get("repair_plan") or payload.get("plan") or {}
+    assert repair_plan.get("action") == "oom_bump_memory", "expected oom_bump_memory action"
+
+    # Cleanup
+    _delete_deployment("qa-oom-kind")
 
 
 @pytest.mark.live

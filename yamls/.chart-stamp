@@ -1,6 +1,6 @@
 {
   "chart": "charts/auton-chart",
-  "chart_inputs_sha256": "a8bc5cee1bc9a482c2e0b3d991768283a8f72b2e53fbfcd4f591a524c657c68e",
+  "chart_inputs_sha256": "e074f7a9426e80561f57bd5a00794326eafd483c1da00cb0ef8edadd859bee64",
   "files": {
     "agent-deployment.yaml": "0c650c62431e395f53e826a784110a5ffa1d7aaf66082c559d05afd60ea20060",
     "auton-apps.yaml": "2b06064ea599eaf61225ad2ac3a168bda42726258180cd2f9c5bb2773c890a6b",

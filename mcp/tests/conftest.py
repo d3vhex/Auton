@@ -43,6 +43,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 # ui:       requires headless Chrome, serves UI, checks JS console
 # destructive: modifies cluster state beyond repair path (creates deployments)
 # gpu:      requires AMD GPU and Ollama with loaded model
+# kind:     kind CI E2E test (no GPU, no LLM, tests repair path only)
 # ---------------------------------------------------------------------------
 
 def pytest_configure(config):
@@ -53,6 +54,7 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "destructive: modifies cluster state beyond repair path")
     config.addinivalue_line("markers", "gpu: requires AMD GPU and Ollama with loaded model")
     config.addinivalue_line("markers", "agent: requires agent to process tasks (slow, uses LLM)")
+    config.addinivalue_line("markers", "kind: kind CI E2E test (no GPU, no LLM, tests repair path)")
 
 
 def _live_tests_enabled() -> bool:
