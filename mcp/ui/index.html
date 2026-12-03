@@ -4,28 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Auton — Kubernetes operation agent</title>
+<title>Auton — Self-healing Kubernetes platform</title>
 <style>
 /* ==========================================================================
    Auton console — design system
    --------------------------------------------------------------------------
-   Three token tiers, all in this file (the page ships without a bundler, a
-   CDN or an external asset, so there is nowhere else they could live):
-
-     primitive  --raw ramps, spacing, radii, motion (never used directly)
-     semantic   --the role a colour plays (bg, surface, text, border, …)
-     component  --how a component consumes the semantic tokens
-
-   The light theme overrides the *semantic* layer only, so every component
-   rule stays valid in both themes.
+   Single file, no bundler, no CDN, no external assets.
+   Three token tiers:
+     primitive  -- raw ramps, spacing, radii, motion
+     semantic   -- the role a colour plays (bg, surface, text, border, …)
+     component  -- how a component consumes the semantic tokens
+   Light theme overrides semantic layer only.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* -- primitive: neutral ramp ------------------------------------------ */
-  --n-950: #07090e;
-  --n-900: #0b0e14;
+  /* primitive: neutral ramp */
+  --n-950: #06080d;
+  --n-900: #0a0d13;
   --n-870: #0e1219;
   --n-850: #11161f;
   --n-800: #141922;
@@ -41,7 +38,7 @@
   --n-100: #dde4ef;
   --n-50:  #f3f6fb;
 
-  /* -- primitive: accents ---------------------------------------------- */
+  /* primitive: accents */
   --blue-400: #7cbcff;
   --blue-500: #4da3ff;
   --blue-600: #2b85e6;
@@ -54,32 +51,32 @@
   --violet-400: #a99bff;
   --violet-500: #8b7dff;
   --teal-500: #3ec9c9;
+  --cyan-400: #5fdfff;
 
-  /* -- primitive: spacing (4px rhythm) ---------------------------------- */
+  /* primitive: spacing (4px rhythm) */
   --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
   --s9: 48px; --s10: 64px;
 
-  /* -- primitive: radii ------------------------------------------------- */
+  /* primitive: radii */
   --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
   --r-full: 999px;
 
-  /* -- primitive: type -------------------------------------------------- */
+  /* primitive: type */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* -- primitive: motion ------------------------------------------------ */
-  --dur-1: 120ms;
-  --dur-2: 200ms;
-  --dur-3: 320ms;
+  /* primitive: motion */
+  --dur-1: 100ms;
+  --dur-2: 180ms;
+  --dur-3: 280ms;
   --ease: cubic-bezier(.2, .7, .3, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
 
-  /* -- semantic: surfaces & text (dark is the default) ------------------ */
+  /* semantic: surfaces & text (dark default) */
   --bg: var(--n-950);
-  --bg-grad: radial-gradient(1200px 600px at 78% -10%, #14233c 0%, transparent 60%),
-             radial-gradient(900px 500px at 8% 0%, #16182e 0%, transparent 55%);
+  --bg-grad: radial-gradient(1100px 550px at 80% -10%, #122438 0%, transparent 60%),
+             radial-gradient(800px 450px at 6% 0%, #151728 0%, transparent 55%);
   --surface: var(--n-870);
   --surface-2: var(--n-800);
   --surface-3: var(--n-750);
@@ -90,17 +87,18 @@
   --text-dim: var(--n-300);
   --text-faint: var(--n-400);
   --accent: var(--blue-500);
-  --accent-soft: rgba(77, 163, 255, .14);
-  --accent-fg: #06121f;
+  --accent-soft: rgba(77, 163, 255, .12);
+  --accent-fg: #05101a;
   --ok: var(--green-500);
-  --ok-soft: rgba(62, 207, 142, .14);
+  --ok-soft: rgba(62, 207, 142, .12);
   --warn: var(--amber-500);
-  --warn-soft: rgba(242, 181, 68, .14);
+  --warn-soft: rgba(242, 181, 68, .12);
   --bad: var(--red-500);
-  --bad-soft: rgba(255, 107, 107, .14);
+  --bad-soft: rgba(255, 107, 107, .12);
   --info: var(--violet-500);
-  --info-soft: rgba(139, 125, 255, .16);
+  --info-soft: rgba(139, 125, 255, .14);
   --teal: var(--teal-500);
+  --teal-soft: rgba(62, 201, 201, .12);
   --focus: var(--blue-400);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
   --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, .65);
@@ -111,7 +109,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg: #f4f7fc;
-  --bg-grad: radial-gradient(1100px 560px at 82% -12%, #dbe8ff 0%, transparent 62%),
+  --bg-grad: radial-gradient(1100px 550px at 82% -12%, #dbe8ff 0%, transparent 62%),
              radial-gradient(900px 500px at 4% 0%, #e6e4ff 0%, transparent 58%);
   --surface: #ffffff;
   --surface-2: #f7f9fd;
@@ -126,13 +124,15 @@
   --accent-soft: rgba(37, 99, 235, .10);
   --accent-fg: #ffffff;
   --ok: #0f9d58;
-  --ok-soft: rgba(15, 157, 88, .12);
+  --ok-soft: rgba(15, 157, 88, .10);
   --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, .12);
+  --warn-soft: rgba(180, 83, 9, .10);
   --bad: #dc2626;
   --bad-soft: rgba(220, 38, 38, .10);
   --info: #6d28d9;
   --info-soft: rgba(109, 40, 217, .10);
+  --teal: #0d9488;
+  --teal-soft: rgba(13, 148, 136, .10);
   --focus: #1d4ed8;
   --shadow-1: 0 1px 2px rgba(16, 24, 40, .06);
   --shadow-2: 0 10px 26px -12px rgba(16, 24, 40, .22);
@@ -140,7 +140,7 @@
   --scrim: rgba(15, 23, 42, .42);
 }
 
-/* -- base ---------------------------------------------------------------- */
+/* base */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
@@ -148,7 +148,7 @@ body {
   background-image: var(--bg-grad);
   background-attachment: fixed;
   color: var(--text);
-  font: 14px/1.55 var(--font);
+  font: 13.5px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -175,43 +175,48 @@ code, pre, .mono { font-family: var(--mono); }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* -- app shell ----------------------------------------------------------- */
+/* app shell */
 .app {
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width, 252px) minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
 }
 .sidebar {
   display: flex; flex-direction: column; min-height: 0;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border-right: 1px solid var(--border);
   backdrop-filter: blur(8px);
+  transition: transform var(--dur-3) var(--ease-out), width var(--dur-2) var(--ease);
 }
+.sidebar.collapsed { --sidebar-width: 68px; }
+.sidebar.open { transform: translateX(0); }
+
 .brand {
   display: flex; align-items: center; gap: var(--s3);
   padding: var(--s5) var(--s5) var(--s4);
 }
 .brand-mark {
-  display: grid; place-items: center; width: 34px; height: 34px;
+  display: grid; place-items: center; width: 32px; height: 32px;
   border-radius: var(--r-md); color: var(--accent-fg);
   background: linear-gradient(140deg, var(--blue-400), var(--accent) 55%, var(--violet-500));
   box-shadow: var(--shadow-2);
 }
-.brand-name { font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name { font-weight: 700; font-size: 14.5px; letter-spacing: -.02em; line-height: 1.2; }
 .brand-name span { color: var(--accent); }
-.brand-sub { font-size: 11px; color: var(--text-faint); letter-spacing: .04em; text-transform: uppercase; }
+.brand-sub { font-size: 10.5px; color: var(--text-faint); letter-spacing: .06em; text-transform: uppercase; }
 .sidebar-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s2) var(--s3); }
 .nav-group-label {
   padding: var(--s4) var(--s3) var(--s2);
-  font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--text-faint);
 }
 .nav-item {
   display: flex; align-items: center; gap: var(--s3);
   width: 100%; margin-bottom: 2px; padding: 9px var(--s3);
   background: transparent; border: 0; border-radius: var(--r-md);
-  color: var(--text-dim); font: inherit; font-size: 13.5px; font-weight: 500;
+  color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 500;
   text-align: left; cursor: pointer; position: relative;
   transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
@@ -227,67 +232,64 @@ code, pre, .mono { font-family: var(--mono); }
 .nav-count {
   min-width: 20px; padding: 1px 6px; border-radius: var(--r-full);
   background: var(--surface-4); color: var(--text-dim);
-  font-size: 11px; font-weight: 600; text-align: center;
+  font-size: 10.5px; font-weight: 600; text-align: center;
 }
 .nav-count:empty { display: none; }
 .nav-count.hot { background: var(--warn-soft); color: var(--warn); }
 .nav-count.crit { background: var(--bad-soft); color: var(--bad); }
 .sidebar-foot { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--border); }
-.kbd-hint { font-size: 11.5px; color: var(--text-faint); display: flex; align-items: center; gap: var(--s2); }
+.kbd-hint { font-size: 11px; color: var(--text-faint); display: flex; align-items: center; gap: var(--s2); }
 kbd {
-  font-family: var(--mono); font-size: 10.5px; padding: 2px 6px;
+  font-family: var(--mono); font-size: 10px; padding: 2px 6px;
   border: 1px solid var(--border-strong); border-bottom-width: 2px;
   border-radius: var(--r-xs); background: var(--surface-3); color: var(--text-dim);
 }
 
-/* -- topbar -------------------------------------------------------------- */
+/* topbar */
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .topbar {
   display: flex; align-items: center; gap: var(--s3);
   padding: var(--s3) var(--s6);
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
   backdrop-filter: blur(12px);
   flex: 0 0 auto;
   overflow: hidden;
 }
 .page-title { min-width: 0; flex: 0 1 auto; }
-.page-title h1 {
-  font-size: 16px; line-height: 1.25;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.page-title p { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-title h1 { font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-title p { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-right {
   margin-left: auto; display: flex; align-items: center; gap: var(--s2);
   min-width: 0; flex: 0 0 auto;
 }
 .topbar-stats { display: flex; align-items: center; gap: var(--s2); flex-wrap: nowrap; }
-.topbar-stats .chip, #provider-chip { max-width: 220px; overflow: hidden; }
+.topbar-stats .chip, #provider-chip { max-width: 200px; overflow: hidden; }
 .topbar-stats .chip b, #provider-chip b {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  display: inline-block; vertical-align: bottom; max-width: 150px;
+  display: inline-block; vertical-align: bottom; max-width: 130px;
 }
 .icon-btn {
   display: grid; place-items: center; width: 34px; height: 34px;
   border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--text-dim); cursor: pointer;
-  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
-    border-color var(--dur-1) var(--ease);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
 }
 .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
 .menu-btn { display: none; }
 
-/* -- chips & badges ------------------------------------------------------ */
+/* chips & badges */
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
   border: 1px solid var(--border); border-radius: var(--r-full);
   background: var(--surface-2); color: var(--text-dim);
-  font-size: 11.5px; white-space: nowrap; line-height: 1.7;
+  font-size: 11px; white-space: nowrap; line-height: 1.7;
 }
 .chip b { color: var(--text); font-weight: 600; }
 .chip.good { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); }
 .chip.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); color: var(--warn); }
 .chip.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad); }
+.chip.info { border-color: color-mix(in srgb, var(--info) 45%, var(--border)); color: var(--info); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
 .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
 .dot.bad { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
@@ -298,7 +300,7 @@ kbd {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
   border-radius: var(--r-full); border: 1px solid var(--border);
   background: var(--surface-3); color: var(--text-dim);
-  font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
   white-space: nowrap;
 }
 .badge.resolved, .badge.done, .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
@@ -309,7 +311,7 @@ kbd {
 .badge.diagnosing, .badge.planning, .badge.policy_check { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .badge.suppressed, .badge.cancelled, .badge.expired, .badge.rejected, .badge.approved { color: var(--text-dim); }
 
-/* -- buttons ------------------------------------------------------------- */
+/* buttons */
 button {
   font: inherit; color: var(--text); cursor: pointer;
   background: var(--surface-3); border: 1px solid var(--border);
@@ -332,8 +334,9 @@ button.danger:hover:not(:disabled) { background: var(--bad-soft); border-color: 
 button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
 button.ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 button.sm { padding: 4px 9px; font-size: 12px; border-radius: var(--r-sm); }
+button.xs { padding: 2px 7px; font-size: 11px; border-radius: var(--r-xs); }
 
-/* -- forms --------------------------------------------------------------- */
+/* forms */
 textarea, input, select {
   width: 100%; font: inherit; color: var(--text);
   background: var(--surface-2); border: 1px solid var(--border);
@@ -356,9 +359,9 @@ input[type=number] { width: 120px; }
 input[type=checkbox] { width: auto; accent-color: var(--accent); }
 label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-dim); flex: 1; min-width: 150px; }
 label > span.lbl { font-weight: 600; letter-spacing: .02em; }
-.hint { font-size: 11.5px; color: var(--text-faint); }
+.hint { font-size: 11px; color: var(--text-faint); }
 
-/* -- layout helpers ------------------------------------------------------ */
+/* layout helpers */
 main { flex: 1; min-height: 0; overflow: auto; padding: var(--s6) var(--s6) var(--s10); }
 .pane { display: none; animation: fade var(--dur-2) var(--ease-out); }
 .pane.active { display: block; }
@@ -368,17 +371,17 @@ main { flex: 1; min-height: 0; overflow: auto; padding: var(--s6) var(--s6) var(
 .row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
 .row.tight { gap: var(--s2); }
 .spacer { flex: 1; }
-.status { color: var(--text-dim); font-size: 12.5px; }
+.status { color: var(--text-dim); font-size: 12px; }
 .status.err { color: var(--bad); }
 .meta { color: var(--text-faint); font-size: 12px; }
 .section-title {
   display: flex; align-items: center; gap: var(--s2);
-  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-faint);
 }
 .section-title .ic { color: var(--text-faint); }
 
-/* -- cards --------------------------------------------------------------- */
+/* cards */
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--r-lg); padding: var(--s5);
@@ -386,19 +389,19 @@ main { flex: 1; min-height: 0; overflow: auto; padding: var(--s6) var(--s6) var(
   box-shadow: var(--shadow-1);
 }
 .card-head { display: flex; align-items: center; gap: var(--s3); }
-.card-head h3 { font-size: 14px; }
+.card-head h3 { font-size: 13.5px; }
 .card-head .spacer { flex: 1; }
-.card-sub { font-size: 12.5px; color: var(--text-dim); margin: 0; }
+.card-sub { font-size: 12px; color: var(--text-dim); margin: 0; }
 .box {
   background: var(--surface-2); border: 1px solid var(--border);
   border-radius: var(--r-md); padding: var(--s3) var(--s4);
   min-height: 160px; max-height: 56vh; overflow: auto;
 }
-.box pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; line-height: 1.6; }
-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; line-height: 1.6; }
+.box pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; }
 
-/* -- stat tiles ---------------------------------------------------------- */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); gap: var(--s4); }
+/* stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s4); }
 .tile {
   position: relative; overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
@@ -408,12 +411,12 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 }
 .tile-label {
   display: flex; align-items: center; gap: 6px;
-  font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  font-size: 10px; font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--text-faint);
 }
 .tile-value { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .tile-value.sm { font-size: 16px; }
-.tile-foot { font-size: 11.5px; color: var(--text-dim); }
+.tile-foot { font-size: 11px; color: var(--text-dim); }
 .tile.accent .tile-value { color: var(--accent); }
 .tile.ok .tile-value { color: var(--ok); }
 .tile.warn .tile-value { color: var(--warn); }
@@ -423,13 +426,13 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 .tile.warn .tile-accent-bar { background: var(--warn); }
 .tile.bad .tile-accent-bar { background: var(--bad); }
 
-/* -- bars & charts ------------------------------------------------------- */
+/* bars & charts */
 .bars { display: flex; flex-direction: column; gap: 9px; }
-.bar-row { display: grid; grid-template-columns: 128px 1fr 54px; align-items: center; gap: var(--s3); font-size: 12px; }
+.bar-row { display: grid; grid-template-columns: 120px 1fr 50px; align-items: center; gap: var(--s3); font-size: 12px; }
 .bar-name { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-track { height: 7px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: var(--r-full); background: var(--accent); transition: width var(--dur-3) var(--ease-out); }
-.bar-val { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+.bar-val { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
 .donut-wrap { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; }
 .donut { width: 132px; height: 132px; flex: 0 0 auto; }
 .donut circle { fill: none; stroke-width: 14; transform: rotate(-90deg); transform-origin: 50% 50%; }
@@ -439,7 +442,7 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 .legend-row b { color: var(--text); font-family: var(--mono); font-weight: 600; }
 .swatch { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
 
-/* -- lists --------------------------------------------------------------- */
+/* lists */
 .list { display: flex; flex-direction: column; gap: var(--s3); }
 .item {
   border: 1px solid var(--border); border-radius: var(--r-md);
@@ -451,13 +454,13 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 .item.clickable:hover { border-color: var(--accent); background: var(--surface-3); }
 .item-top { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .item-title { font-weight: 600; flex: 1; min-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-id { font-family: var(--mono); font-size: 11.5px; color: var(--text-faint); }
-.item-meta { font-size: 11.5px; color: var(--text-faint); display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
+.item-id { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+.item-meta { font-size: 11px; color: var(--text-faint); display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
 .item-meta > span { display: inline-flex; align-items: center; gap: 4px; }
 
-/* -- incident timeline --------------------------------------------------- */
+/* incident timeline */
 .track { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding: var(--s2) 0 var(--s3); }
-.track-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 74px; }
+.track-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 70px; }
 .track-dot {
   width: 13px; height: 13px; border-radius: 50%;
   border: 2px solid var(--border-strong); background: var(--surface);
@@ -470,12 +473,12 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 .track-node.ok .track-dot { border-color: var(--ok); background: var(--ok); }
 .track-node.bad .track-dot { border-color: var(--bad); background: var(--bad); }
 .track-node.warn .track-dot { border-color: var(--warn); background: var(--warn); }
-.track-label { font-size: 9.5px; letter-spacing: .05em; color: var(--text-faint); text-align: center; text-transform: uppercase; white-space: nowrap; }
+.track-label { font-size: 9px; letter-spacing: .05em; color: var(--text-faint); text-align: center; text-transform: uppercase; white-space: nowrap; }
 .track-node.current .track-label, .track-node.done .track-label { color: var(--text-dim); }
 .track-line { flex: 1 1 14px; height: 2px; background: var(--border); margin-top: 6px; min-width: 12px; }
 .track-line.done { background: var(--accent); }
 
-/* -- key/value grid ------------------------------------------------------ */
+/* key/value grid */
 .kv { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 7px var(--s4); font-size: 12.5px; }
 .kv dt { color: var(--text-faint); }
 .kv dd { margin: 0; word-break: break-word; }
@@ -485,17 +488,17 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5p
 .meter.warn > i { background: var(--warn); }
 .meter.bad > i { background: var(--bad); }
 
-/* -- tables -------------------------------------------------------------- */
+/* tables */
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-th { color: var(--text-faint); font-weight: 600; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface-2); z-index: 1; }
+th { color: var(--text-faint); font-weight: 600; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface-2); z-index: 1; }
 tbody tr:hover { background: var(--surface-3); }
 td.mono { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
 td.num { font-family: var(--mono); text-align: right; }
 
-/* -- chat ---------------------------------------------------------------- */
+/* chat */
 .composer { position: relative; }
-.composer textarea { min-height: 104px; padding-bottom: 42px; }
+.composer textarea { min-height: 100px; padding-bottom: 42px; }
 .composer-foot {
   position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3);
   display: flex; align-items: center; gap: var(--s2);
@@ -504,12 +507,12 @@ td.num { font-family: var(--mono); text-align: right; }
 .answer {
   background: var(--surface-2); border: 1px solid var(--border);
   border-radius: var(--r-md); padding: var(--s4);
-  font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+  font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
 }
 .logbox {
   background: var(--n-950); border: 1px solid var(--border); border-radius: var(--r-md);
   padding: var(--s3) var(--s4); max-height: 420px; overflow: auto;
-  font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--n-250);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--n-250);
 }
 [data-theme="light"] .logbox { background: #0e1522; color: #c3cee0; }
 .logbox .ln { display: block; white-space: pre-wrap; word-break: break-word; }
@@ -521,25 +524,25 @@ td.num { font-family: var(--mono); text-align: right; }
   display: flex; align-items: flex-start; gap: var(--s3);
   padding: 7px var(--s3); border-radius: var(--r-sm);
   background: var(--surface-2); border: 1px solid var(--border);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .step .ic { color: var(--accent); margin-top: 1px; }
 .step-body { flex: 1; min-width: 0; }
-.step-name { font-family: var(--mono); font-weight: 600; font-size: 12px; }
-.step-text { color: var(--text-dim); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.step-name { font-family: var(--mono); font-weight: 600; font-size: 11.5px; }
+.step-text { color: var(--text-dim); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; }
 
-/* -- auth ---------------------------------------------------------------- */
+/* auth banner */
 .banner {
   display: flex; gap: var(--s3); align-items: center; padding: 10px var(--s6);
   background: var(--warn-soft); border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
-  color: var(--warn); font-size: 13px;
+  color: var(--warn); font-size: 12.5px;
 }
 .banner b { color: var(--text); }
 .banner .ic { flex: 0 0 auto; }
 .banner .spacer { flex: 1; }
 .banner button { background: transparent; border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
 
-/* -- modal --------------------------------------------------------------- */
+/* modal */
 .modal {
   position: fixed; inset: 0; background: var(--scrim);
   display: flex; align-items: center; justify-content: center; padding: var(--s6);
@@ -552,28 +555,28 @@ td.num { font-family: var(--mono); text-align: right; }
   max-height: 90vh; overflow: auto; display: flex; flex-direction: column; gap: var(--s4);
   box-shadow: var(--shadow-3);
 }
-.modal-card h2 { font-size: 17px; }
+.modal-card h2 { font-size: 16.5px; }
 .modal-card h3 {
-  font-size: 11px; color: var(--text-faint); font-weight: 700;
+  font-size: 10.5px; color: var(--text-faint); font-weight: 700;
   text-transform: uppercase; letter-spacing: .07em; margin-top: var(--s2);
 }
-.modal-card p { font-size: 13px; color: var(--text-dim); }
-.modal-card code { font-size: 12.5px; background: var(--surface-3); padding: 1px 5px; border-radius: var(--r-xs); }
+.modal-card p { font-size: 12.5px; color: var(--text-dim); }
+.modal-card code { font-size: 12px; background: var(--surface-3); padding: 1px 5px; border-radius: var(--r-xs); }
 .cmd { display: flex; gap: var(--s2); align-items: stretch; }
 .cmd pre {
   flex: 1; background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: 9px 11px; overflow: auto; font-size: 12px;
+  border-radius: var(--r-md); padding: 9px 11px; overflow: auto; font-size: 11.5px;
 }
 .keyrow { display: flex; gap: var(--s2); align-items: flex-end; }
 .keyrow label { flex: 1; }
 
-/* -- command palette ----------------------------------------------------- */
+/* command palette */
 .palette-card { width: min(560px, 100%); padding: var(--s3); gap: var(--s2); }
 .palette-input {
   display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--border);
 }
-.palette-input input { border: 0; background: transparent; font-size: 15px; padding: 6px 0; }
+.palette-input input { border: 0; background: transparent; font-size: 14.5px; padding: 6px 0; }
 .palette-input input:focus { box-shadow: none; }
 .palette-list { max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
 .palette-item {
@@ -585,7 +588,7 @@ td.num { font-family: var(--mono); text-align: right; }
 .palette-item .spacer { flex: 1; }
 .palette-empty { padding: var(--s5); text-align: center; color: var(--text-faint); font-size: 13px; }
 
-/* -- toasts -------------------------------------------------------------- */
+/* toasts */
 .toasts {
   position: fixed; right: var(--s5); bottom: var(--s5); z-index: 70;
   display: flex; flex-direction: column; gap: var(--s2); align-items: flex-end;
@@ -601,12 +604,14 @@ td.num { font-family: var(--mono); text-align: right; }
 }
 .toast.bad { border-left-color: var(--bad); }
 .toast.good { border-left-color: var(--ok); }
+.toast.warn { border-left-color: var(--warn); }
 .toast .ic { color: var(--accent); }
 .toast.bad .ic { color: var(--bad); }
 .toast.good .ic { color: var(--ok); }
+.toast.warn .ic { color: var(--warn); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* -- skeletons & empty --------------------------------------------------- */
+/* skeletons & empty */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
   background-size: 400% 100%; animation: shimmer 1.5s ease-in-out infinite;
@@ -623,16 +628,41 @@ td.num { font-family: var(--mono); text-align: right; }
 .empty b { color: var(--text-dim); font-weight: 600; }
 .hidden { display: none !important; }
 
-/* -- responsive ---------------------------------------------------------- */
-@media (max-width: 1320px) {
+/* patch preview */
+.patch-preview {
+  margin-top: var(--s4); padding: var(--s3);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--surface);
+}
+.patch-preview .box { margin-bottom: var(--s3); max-height: 220px; font-size: 11px; }
+.patch-preview .section-title { margin-bottom: var(--s2); }
+
+/* diff view */
+.diff { font-family: var(--mono); font-size: 11px; line-height: 1.6; }
+.diff .add { color: var(--ok); background: var(--ok-soft); }
+.diff .del { color: var(--bad); background: var(--bad-soft); }
+.diff .ctx { color: var(--text-dim); }
+
+/* sparkline */
+.sparkline { display: block; width: 100%; height: 40px; }
+.sparkline line, .sparkline path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* approvals diff */
+.approval-diff { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.approval-diff > div { min-width: 0; }
+.approval-diff h4 { font-size: 11px; font-weight: 600; color: var(--text-faint); margin-bottom: var(--s2); text-transform: uppercase; letter-spacing: .05em; }
+.approval-diff .box { min-height: 200px; max-height: 400px; }
+
+/* responsive */
+@media (max-width: 1360px) {
   #provider-chip { display: none; }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1160px) {
   .topbar-stats { display: none; }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .app { grid-template-columns: 68px minmax(0, 1fr); }
-  .sidebar { align-items: stretch; }
+  .sidebar { align-items: stretch; --sidebar-width: 68px; }
   .brand { justify-content: center; padding: var(--s5) 0 var(--s4); }
   .brand-text, .nav-label, .nav-group-label, .kbd-hint, .nav-count { display: none; }
   .nav-item { justify-content: center; padding: 11px 0; }
@@ -640,13 +670,14 @@ td.num { font-family: var(--mono); text-align: right; }
   .sidebar-scroll { padding: var(--s2) 10px; }
   .sidebar-foot { display: none; }
 }
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .chat-grid { grid-template-columns: minmax(0, 1fr); }
   main { padding: var(--s4) var(--s4) var(--s8); }
   .topbar { padding: var(--s3) var(--s4); }
   .page-title p { display: none; }
+  .approval-diff { grid-template-columns: 1fr; }
 }
-@media (max-width: 680px) {
+@media (max-width: 700px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 55;
@@ -658,12 +689,14 @@ td.num { font-family: var(--mono); text-align: right; }
   .nav-item { justify-content: flex-start; padding: 10px var(--s3); }
   .menu-btn { display: grid; }
   .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 54; }
-  .tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   #token-chip { display: none; }
   .kv { grid-template-columns: 1fr; gap: 2px var(--s3); }
   .kv dd { margin-bottom: 6px; }
+  .bar-row { grid-template-columns: 1fr 1fr; gap: var(--s2); }
+  .bar-name { grid-column: span 2; }
 }
-@media (max-width: 520px) {
+@media (max-width: 540px) {
   #token-btn .btn-label { display: none; }
   #token-btn { padding: 7px 9px; }
 }
@@ -706,16 +739,20 @@ td.num { font-family: var(--mono); text-align: right; }
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M4 18l3-6 3 6 3-12 3 12"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 7.3 17.5"/><path d="M2 12a10 10 0 0 1 7.3-7.5"/></symbol>
 </svg>
 
 <div class="app">
   <!-- Sidebar ------------------------------------------------------------ -->
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
     <div class="brand">
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span>
       <span class="brand-text">
         <span class="brand-name">Auton<span>.</span></span>
-        <span class="brand-sub">ops agent</span>
+        <span class="brand-sub">self-healing platform</span>
       </span>
     </div>
     <div class="sidebar-scroll">
@@ -850,6 +887,26 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="list" id="ov-policy"></div>
             </div>
           </div>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+            <div class="card">
+              <div class="card-head">
+                <svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>
+                <h3>Health trend (1h)</h3><span class="spacer"></span>
+                <span class="status" id="ov-trend-status">—</span>
+              </div>
+              <div class="box" style="min-height: 120px; max-height: 120px; padding: var(--s4); display: flex; align-items: center; justify-content: center;">
+                <svg class="sparkline" id="ov-sparkline" aria-label="Incident rate over last hour" width="100%" height="80"></svg>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg>
+                <h3>Health score</h3><span class="spacer"></span>
+                <span class="status" id="ov-score-status">—</span>
+              </div>
+              <div class="kv" id="ov-score"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -858,7 +915,7 @@ td.num { font-family: var(--mono); text-align: right; }
         <div class="stack">
           <div class="card">
             <div class="composer">
-              <textarea id="task" aria-label="Task for the agent" placeholder="Ask Auton to inspect, diagnose or change something — e.g. “Why is api-1 crashlooping in auton-apps? Summarise the evidence.”"></textarea>
+              <textarea id="task" aria-label="Task for the agent" placeholder="Ask Auton to inspect, diagnose or change something — e.g. "Why is api-1 crashlooping in auton-apps? Summarise the evidence.""></textarea>
               <div class="composer-foot">
                 <button class="primary" id="run"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg>Run task</button>
                 <button class="danger hidden" id="cancel"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-stop"/></svg>Cancel</button>
@@ -887,6 +944,14 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="answer" id="answer"></div>
             </div>
           </div>
+          <div class="card">
+            <div class="card-head">
+              <svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>
+              <h3>Recent history</h3><span class="spacer"></span>
+              <button class="sm ghost" id="chat-clear-history">Clear</button>
+            </div>
+            <div class="list" id="chat-history"></div>
+          </div>
         </div>
       </section>
 
@@ -903,6 +968,9 @@ td.num { font-family: var(--mono); text-align: right; }
                 <option value="failed">failed</option>
                 <option value="detected">detected</option>
                 <option value="acting">acting</option>
+              </select>
+              <select id="incident-cause-filter" style="width:auto" aria-label="Incident cause">
+                <option value="">all causes</option>
               </select>
               <button id="incident-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
               <span class="status" id="incident-status" role="status" aria-live="polite"></span>
@@ -1160,7 +1228,7 @@ td.num { font-family: var(--mono); text-align: right; }
     <p>
       Only in this browser's <code>localStorage</code>. It is never embedded in
       the page and is sent only to this origin (no third-party requests). Use
-      “Forget token” to remove it.
+      "Forget token" to remove it.
     </p>
     <div class="keyrow">
       <label><span class="lbl">Token</span>
@@ -1211,6 +1279,8 @@ td.num { font-family: var(--mono); text-align: right; }
      /incidents[/{id}]          token  — incident records
      /approvals[/{id}]          token  — approval requests
      /approvals/{id}/approve    token  — POST approve | reject
+     /approvals/{id}/patch-preview token — patch preview
+     /incidents/{id}/patch-preview token — patch preview
      /tasks, /tasks/stats       token  — queue, workers, watcher health
      /tasks/{id}                token  — one task with its log
      /audit                     token  — the write-ahead audit log
@@ -1218,6 +1288,7 @@ td.num { font-family: var(--mono); text-align: right; }
      /learning                  token  — outcomes, profiles, limits
      /run?async=1               token  — queue an agent job
      /jobs/{id}                 token  — poll a job
+     /jobs/{id}/events          token  — SSE log stream
    ========================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -1226,15 +1297,19 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 const state = {
   token: localStorage.getItem("auton.token") || "",
-  auth: "bearer",          // "bearer" | "off", from /health
-  verified: false,         // /auth/check accepted the current token
-  job: null,               // the running agent job id
-  timer: null,             // its poll timer
-  provider: null,          // the last GET /provider payload
-  health: null,            // the last /health payload
+  auth: "bearer",
+  verified: false,
+  job: null,
+  timer: null,
+  sse: null,
+  provider: null,
+  health: null,
   tab: "overview",
   theme: localStorage.getItem("auton.theme") || "dark",
   palette: { open: false, items: [], index: 0 },
+  chatHistory: JSON.parse(localStorage.getItem("auton.chatHistory") || "[]"),
+  sparklineData: [], // [ { ts, open } ] last 60 points
+  incidentCauses: new Set(),
 };
 
 /* -- small helpers -------------------------------------------------------- */
@@ -1299,6 +1374,12 @@ function num(value, fallback) {
 
 function plural(count, one, many) {
   return count + " " + (count === 1 ? one : (many || one + "s"));
+}
+
+function svgNode(name, attrs) {
+  const node = document.createElementNS(SVG_NS, name);
+  Object.keys(attrs || {}).forEach((key) => node.setAttribute(key, attrs[key]));
+  return node;
 }
 
 /* -- toasts --------------------------------------------------------------- */
@@ -1415,9 +1496,7 @@ async function verifyStoredToken() {
 }
 
 /* -- http ----------------------------------------------------------------- */
-// A 401 on any call re-opens the modal: silently retrying with an empty
-// token is what produced the old "401 — set the token" toast with no way
-// forward.
+
 async function api(path, opts = {}) {
   const { silent, ...rest } = opts;
   const res = await fetch(path, {
@@ -1452,14 +1531,13 @@ async function apiJson(path, opts) {
 
 function tokenGuard(statusEl) {
   if (!needsToken()) return false;
-  setStatus(statusEl, "Token required — click “API access”.", true);
+  setStatus(statusEl, "Token required — click "API access".", true);
   openAuthModal("");
   return true;
 }
 
 /* -- health --------------------------------------------------------------- */
-// The single writer of the health chip. The old code updated it from two
-// places and could leave a stale "API unreachable" next to "API ok".
+
 async function refreshHealth() {
   try {
     const res = await fetch("/health");
@@ -1568,7 +1646,7 @@ function closeDrawer() {
 }
 
 /* ==========================================================================
-   Overview
+   State utilities
    ========================================================================== */
 
 const STATE_ORDER = [
@@ -1617,12 +1695,6 @@ function stateClass(state) {
   if (s === "suppressed") return "suppressed";
   if (s === "triage") return "triage";
   return s;
-}
-
-function svgNode(name, attrs) {
-  const node = document.createElementNS(SVG_NS, name);
-  Object.keys(attrs || {}).forEach((key) => node.setAttribute(key, attrs[key]));
-  return node;
 }
 
 function makeDonut(segments, total, label) {
@@ -1708,6 +1780,71 @@ function emptyState(message, iconName, title) {
   return node;
 }
 
+function setCount(id, value, tone) {
+  const node = $(id);
+  if (!node) return;
+  node.textContent = value ? String(value) : "";
+  node.className = "nav-count" + (value && tone ? " " + tone : "");
+}
+
+function chips(host, parts) {
+  host.innerHTML = "";
+  parts.forEach((part) => {
+    const chip = el("span", "chip");
+    if (typeof part === "string") chip.textContent = part;
+    else {
+      chip.appendChild(document.createTextNode(part[0] + " "));
+      chip.appendChild(el("b", null, String(part[1])));
+    }
+    host.appendChild(chip);
+  });
+}
+
+/* -- sparkline ------------------------------------------------------------ */
+
+function updateSparkline(openCount) {
+  const now = Date.now();
+  state.sparklineData.push({ ts: now, open: openCount });
+  // keep last 60 points (~1h at 1min intervals, but we push on each overview load)
+  if (state.sparklineData.length > 60) state.sparklineData.shift();
+  renderSparkline();
+}
+
+function renderSparkline() {
+  const svg = $("ov-sparkline");
+  if (!svg) return;
+  const data = state.sparklineData;
+  if (data.length < 2) {
+    svg.innerHTML = "";
+    return;
+  }
+  const width = svg.clientWidth || 400;
+  const height = 80;
+  const padding = 20;
+  const maxVal = Math.max(1, ...data.map(d => d.open));
+  const minVal = 0;
+  const xScale = (width - 2 * padding) / (data.length - 1);
+  const yScale = (height - 2 * padding) / (maxVal - minVal);
+  const points = data.map((d, i) => {
+    const x = padding + i * xScale;
+    const y = height - padding - (d.open - minVal) * yScale;
+    return { x, y };
+  });
+  let path = "M" + points[0].x + " " + points[0].y;
+  for (let i = 1; i < points.length; i++) {
+    const p0 = points[i - 1];
+    const p1 = points[i];
+    const cpX = (p0.x + p1.x) / 2;
+    path += " C" + cpX + " " + p0.y + " " + cpX + " " + p1.y + " " + p1.x + " " + p1.y;
+  }
+  svg.innerHTML = '<path d="' + path + '" stroke="var(--accent)" stroke-width="2" fill="none"/>' +
+    '<path d="' + path + ' L' + points[points.length - 1].x + ' ' + (height - padding) + ' L' + points[0].x + ' ' + (height - padding) + ' Z" fill="var(--accent-soft)"/>';
+}
+
+/* ==========================================================================
+   Overview
+   ========================================================================== */
+
 async function loadOverview() {
   if (tokenGuard($("ov-incident-status"))) {
     $("ov-tiles").innerHTML = "";
@@ -1731,6 +1868,8 @@ async function loadOverview() {
   setStatus($("ov-incident-status"), "loading…");
   setStatus($("ov-watch-status"), "loading…");
   setStatus($("ov-worker-status"), "loading…");
+  setStatus($("ov-trend-status"), "loading…");
+  setStatus($("ov-score-status"), "loading…");
 
   const results = await Promise.allSettled([
     apiJson("/tasks/stats", { silent: true }),
@@ -1752,6 +1891,8 @@ async function loadOverview() {
     setStatus($("ov-incident-status"), message, true);
     setStatus($("ov-watch-status"), message, true);
     setStatus($("ov-worker-status"), message, true);
+    setStatus($("ov-trend-status"), message, true);
+    setStatus($("ov-score-status"), message, true);
   }
 
   const health = state.health || {};
@@ -1766,6 +1907,17 @@ async function loadOverview() {
   const availableWatchers = watchers.filter((w) => w.available).length;
   const depth = (stats && stats.queue_depth) || {};
   const queueTotal = num(depth.repair_critical) + num(depth.repair_normal) + num(depth.agent);
+
+  // collect causes for filter
+  list.forEach((rec) => { if (rec.cause) state.incidentCauses.add(rec.cause); });
+  const causeSelect = $("incident-cause-filter");
+  if (causeSelect.options.length <= 1) {
+    [...state.incidentCauses].sort().forEach((cause) => {
+      const opt = el("option", null, cause);
+      opt.value = cause;
+      causeSelect.appendChild(opt);
+    });
+  }
 
   tiles.innerHTML = "";
   tiles.appendChild(tile("Platform", health.status === "ok" ? "healthy" : (health.status || "—"),
@@ -1976,22 +2128,80 @@ async function loadOverview() {
     }
   }
 
+  // -- health score --------------------------------------------------------
+  const scoreHost = $("ov-score");
+  scoreHost.innerHTML = "";
+  let score = 100;
+  if (!health.status || health.status !== "ok") score -= 30;
+  if (openIncidents.length > 0) score -= Math.min(30, openIncidents.length * 10);
+  if (pending.length > 0) score -= 20;
+  if (aliveWorkers === 0 && workers.length > 0) score -= 15;
+  if (availableWatchers < watchers.length && watchers.length > 0) score -= 10;
+  score = Math.max(0, score);
+  scoreHost.appendChild(el("dt", null, "score"));
+  scoreHost.appendChild(el("dd", null, String(score) + "/100"));
+  const meter = el("dd", null, "");
+  meter.innerHTML = '<div class="meter ' + (score >= 80 ? "good" : (score >= 50 ? "warn" : "bad")) + '"><i style="width:' + score + '%"></i></div>';
+  scoreHost.appendChild(meter);
+  scoreHost.appendChild(el("dt", null, "open incidents"));
+  scoreHost.appendChild(el("dd", null, String(openIncidents.length)));
+  scoreHost.appendChild(el("dt", null, "pending approvals"));
+  scoreHost.appendChild(el("dd", null, String(pending.length)));
+  scoreHost.appendChild(el("dt", null, "workers alive"));
+  scoreHost.appendChild(el("dd", null, aliveWorkers + "/" + workers.length));
+  scoreHost.appendChild(el("dt", null, "watchers live"));
+  scoreHost.appendChild(el("dd", null, availableWatchers + "/" + watchers.length));
+  setStatus($("ov-score-status"), score >= 80 ? "healthy" : (score >= 50 ? "degraded" : "unhealthy"), score < 50);
+
+  // -- sparkline -----------------------------------------------------------
+  updateSparkline(openIncidents.length);
+  setStatus($("ov-trend-status"), state.sparklineData.length + " samples");
+
   // -- nav counters --------------------------------------------------------
   setCount("nav-count-incidents", openIncidents.length, openIncidents.length ? "hot" : "");
   setCount("nav-count-approvals", pending.length, pending.length ? "crit" : "");
   setCount("nav-count-tasks", queueTotal, "");
 }
 
-function setCount(id, value, tone) {
-  const node = $(id);
-  if (!node) return;
-  node.textContent = value ? String(value) : "";
-  node.className = "nav-count" + (value && tone ? " " + tone : "");
-}
-
 /* ==========================================================================
    Chat
    ========================================================================== */
+
+function saveChatHistory() {
+  localStorage.setItem("auton.chatHistory", JSON.stringify(state.chatHistory.slice(-20)));
+}
+
+function renderChatHistory() {
+  const host = $("chat-history");
+  host.innerHTML = "";
+  if (!state.chatHistory.length) {
+    host.appendChild(emptyState("Your last 20 conversations appear here.", "i-history", "No history"));
+    return;
+  }
+  [...state.chatHistory].reverse().forEach((entry) => {
+    const row = el("div", "item clickable");
+    row.setAttribute("role", "button");
+    row.setAttribute("tabindex", "0");
+    const top = el("div", "item-top");
+    top.appendChild(el("span", "item-title", entry.task.slice(0, 80) + (entry.task.length > 80 ? "…" : "")));
+    top.appendChild(el("span", "item-id", relTime(entry.ts)));
+    row.appendChild(top);
+    const meta = el("div", "item-meta");
+    meta.appendChild(el("span", null, entry.status || "done"));
+    meta.appendChild(el("span", null, entry.stop_reason || ""));
+    row.appendChild(meta);
+    row.addEventListener("click", () => {
+      $("task").value = entry.task;
+      $("answer").textContent = entry.answer || "";
+      renderSteps(entry.steps || []);
+      setStatus($("chat-status"), "loaded from history · " + (entry.stop_reason || "final"));
+    });
+    row.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); row.click(); }
+    });
+    host.appendChild(row);
+  });
+}
 
 function renderSteps(steps) {
   const host = $("chat-steps");
@@ -2041,6 +2251,7 @@ async function pollJob(id) {
     if (job.done) {
       state.job = null;
       clearInterval(state.timer);
+      if (state.sse) { state.sse.close(); state.sse = null; }
       $("run").disabled = false;
       $("cancel").classList.add("hidden");
       const result = job.result || {};
@@ -2048,6 +2259,17 @@ async function pollJob(id) {
       if (job.status === "done") {
         setStatus($("chat-status"), "done · " + (result.stop_reason || "final"));
         $("answer").textContent = result.final || JSON.stringify(result, null, 2);
+        // save to history
+        state.chatHistory.push({
+          task: state.currentTask || "",
+          answer: result.final || JSON.stringify(result, null, 2),
+          steps: result.steps || [],
+          status: "done",
+          stop_reason: result.stop_reason || "final",
+          ts: Date.now() / 1000,
+        });
+        saveChatHistory();
+        renderChatHistory();
       } else {
         setStatus($("chat-status"), job.status + (job.error ? ": " + job.error : ""), true);
         if (job.result) $("answer").textContent = JSON.stringify(job.result, null, 2);
@@ -2055,10 +2277,51 @@ async function pollJob(id) {
     }
   } catch (e) {
     clearInterval(state.timer);
+    if (state.sse) { state.sse.close(); state.sse = null; }
     state.job = null;
     $("run").disabled = false;
     $("cancel").classList.add("hidden");
     setStatus($("chat-status"), e.message, true);
+  }
+}
+
+async function connectSSE(id) {
+  if (state.sse) { state.sse.close(); state.sse = null; }
+  try {
+    state.sse = new EventSource("/jobs/" + encodeURIComponent(id) + "/events");
+    state.sse.onmessage = (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        if (data.log) {
+          const log = $("log");
+          const text = String(data.log);
+          let tone = "";
+          if (/error|failed|traceback/i.test(text)) tone = "err";
+          else if (/^\s*->|ok\b|done/i.test(text)) tone = "ok";
+          else if (/^\s*(tool|call)/i.test(text)) tone = "tool";
+          log.appendChild(el("span", "ln" + (tone ? " " + tone : ""), text));
+          log.scrollTop = log.scrollHeight;
+        }
+      } catch (_) {}
+    };
+    state.sse.addEventListener("status", (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        if (data.done) {
+          state.sse.close();
+          state.sse = null;
+          pollJob(id); // final fetch
+        } else {
+          setStatus($("chat-status"), data.status + " · " + Math.round(data.elapsed || 0) + "s");
+        }
+      } catch (_) {}
+    });
+    state.sse.onerror = () => {
+      state.sse.close();
+      state.sse = null;
+    };
+  } catch (_) {
+    // SSE not supported or failed, fall back to polling
   }
 }
 
@@ -2072,6 +2335,7 @@ async function runTask() {
   $("answer").textContent = "";
   $("chat-steps").innerHTML = "";
   setStatus($("chat-status"), "queued");
+  state.currentTask = task;
   try {
     const job = await apiJson("/run?async=1", {
       method: "POST", body: JSON.stringify({ task }),
@@ -2079,6 +2343,7 @@ async function runTask() {
     state.job = job.job_id;
     clearInterval(state.timer);
     state.timer = setInterval(() => pollJob(state.job), 1500);
+    connectSSE(state.job);
     pollJob(state.job);
   } catch (e) {
     $("run").disabled = false;
@@ -2218,7 +2483,6 @@ async function showIncident(id) {
         ["rollback", plan.rollback && plan.rollback.note],
       ]));
 
-      // Patch preview button
       const previewBtn = el("button", "sm ghost", "Show patch preview");
       previewBtn.addEventListener("click", async () => {
         previewBtn.disabled = true;
@@ -2272,21 +2536,13 @@ async function showIncident(id) {
 }
 
 function showPatchPreview(preview, parentCard) {
-  // Remove existing preview if any
   const existing = parentCard.querySelector(".patch-preview");
   if (existing) existing.remove();
 
   const previewDiv = el("div", "patch-preview");
-  previewDiv.style.marginTop = "var(--s4)";
-  previewDiv.style.padding = "var(--s3)";
-  previewDiv.style.border = "1px solid var(--border)";
-  previewDiv.style.borderRadius = "var(--r-md)";
-  previewDiv.style.background = "var(--surface)";
-
   const title = el("div", "section-title", "patch preview");
   previewDiv.appendChild(title);
 
-  // Diff summary
   if (preview.diff) {
     const diffDiv = el("div", "box");
     diffDiv.style.marginBottom = "var(--s3)";
@@ -2296,7 +2552,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(diffDiv);
   }
 
-  // Kubectl command
   if (preview.kubectl_command) {
     const cmdLabel = el("div", "section-title", "kubectl command");
     previewDiv.appendChild(cmdLabel);
@@ -2309,7 +2564,6 @@ function showPatchPreview(preview, parentCard) {
     cmdDiv.textContent = preview.kubectl_command;
     previewDiv.appendChild(cmdDiv);
 
-    // Copy button
     const copyBtn = el("button", "sm", "Copy to clipboard");
     copyBtn.addEventListener("click", () => {
       navigator.clipboard.writeText(preview.kubectl_command);
@@ -2319,7 +2573,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(copyBtn);
   }
 
-  // Patch JSON (if available)
   if (preview.patch_json) {
     const jsonLabel = el("div", "section-title", "patch JSON (merge)");
     previewDiv.appendChild(jsonLabel);
@@ -2333,7 +2586,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(jsonDiv);
   }
 
-  // Rollback info
   if (preview.rollback && preview.rollback.note) {
     const rbLabel = el("div", "section-title", "rollback");
     previewDiv.appendChild(rbLabel);
@@ -2344,7 +2596,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(rbDiv);
   }
 
-  // Reversible indicator
   if (preview.reversible !== undefined) {
     const revDiv = el("div", "kv");
     revDiv.appendChild(el("dt", null, "reversible"));
@@ -2352,7 +2603,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(revDiv);
   }
 
-  // Expected effect and verification
   if (preview.expected_effect) {
     const effDiv = el("div", "kv");
     effDiv.appendChild(el("dt", null, "expected effect"));
@@ -2366,7 +2616,6 @@ function showPatchPreview(preview, parentCard) {
     previewDiv.appendChild(verDiv);
   }
 
-  // Close button
   const closeBtn = el("button", "sm ghost", "Hide preview");
   closeBtn.style.marginTop = "var(--s3)";
   closeBtn.addEventListener("click", () => previewDiv.remove());
@@ -2380,7 +2629,11 @@ async function loadIncidents() {
   setStatus($("incident-status"), "loading…");
   try {
     const status = $("incident-filter").value;
-    const data = await apiJson("/incidents?limit=50" + (status ? "&status=" + encodeURIComponent(status) : ""));
+    const cause = $("incident-cause-filter").value;
+    let url = "/incidents?limit=50";
+    if (status) url += "&status=" + encodeURIComponent(status);
+    if (cause) url += "&cause=" + encodeURIComponent(cause);
+    const data = await apiJson(url);
     const host = $("incident-list");
     host.innerHTML = "";
     setStatus($("incident-status"), plural(data.count, "incident"));
@@ -2431,7 +2684,6 @@ function approvalCard(rec) {
   });
   if (detail.childNodes.length) card.appendChild(detail);
 
-  // Patch preview button for approvals
   const previewBtn = el("button", "sm ghost", "Show patch preview");
   previewBtn.addEventListener("click", async () => {
     previewBtn.disabled = true;
@@ -2523,19 +2775,6 @@ async function loadPolicy() {
 /* ==========================================================================
    Tasks
    ========================================================================== */
-
-function chips(host, parts) {
-  host.innerHTML = "";
-  parts.forEach((part) => {
-    const chip = el("span", "chip");
-    if (typeof part === "string") chip.textContent = part;
-    else {
-      chip.appendChild(document.createTextNode(part[0] + " "));
-      chip.appendChild(el("b", null, String(part[1])));
-    }
-    host.appendChild(chip);
-  });
-}
 
 function renderTaskStats(stats) {
   const depth = stats.queue_depth || {};
@@ -2986,7 +3225,7 @@ function wire() {
   // -- auth ------------------------------------------------------------
   $("token-btn").addEventListener("click", () => openAuthModal(""));
   $("banner-token").addEventListener("click", () => openAuthModal(""));
-  $("token-cancel").addEventListener("click", closeAuthModal);
+  $("token-cancel").addEventEventListener("click", closeAuthModal);
   $("auth-modal").addEventListener("click", (ev) => {
     if (ev.target === $("auth-modal")) closeAuthModal();
   });
@@ -3006,7 +3245,7 @@ function wire() {
   });
   $("token-save").addEventListener("click", () => {
     saveToken($("token-input").value, false);
-    setTokenMsg(state.token ? "Saved. Click “Test and save” to verify it."
+    setTokenMsg(state.token ? "Saved. Click "Test and save" to verify it."
       : "Token removed.");
   });
   $("token-test").addEventListener("click", async () => {
@@ -3058,10 +3297,17 @@ function wire() {
       toast("Answer copied.");
     } catch (_) { toast("Copy failed.", "bad"); }
   });
+  $("chat-clear-history").addEventListener("click", () => {
+    state.chatHistory = [];
+    saveChatHistory();
+    renderChatHistory();
+    toast("History cleared.");
+  });
 
   // -- incidents -------------------------------------------------------
   $("incident-reload").addEventListener("click", loadIncidents);
   $("incident-filter").addEventListener("change", loadIncidents);
+  $("incident-cause-filter").addEventListener("change", loadIncidents);
 
   // -- approvals -------------------------------------------------------
   $("approval-reload").addEventListener("click", loadApprovals);
@@ -3204,6 +3450,7 @@ function boot() {
   applyTheme(state.theme);
   wire();
   renderAuth();
+  renderChatHistory();
   const hash = (location.hash || "").replace("#", "");
   activateTab(PAGES[hash] ? hash : "overview", { silent: true });
   refreshHealth().then(() => {
@@ -3212,8 +3459,6 @@ function boot() {
     reloadTab();
   });
   setInterval(refreshHealth, 30000);
-  // Keep the visible views current; the open detail panes are written only on
-  // click, so a poll never closes what you are reading.
   setInterval(() => {
     if (state.tab === "overview") loadOverview();
     if (state.tab === "tasks") loadTasks();
@@ -3230,7 +3475,6 @@ if (document.readyState === "loading") {
   boot();
 }
 })();
-
 </script>
 </body>
 </html>
