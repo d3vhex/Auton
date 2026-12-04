@@ -1378,13 +1378,16 @@ def _delete_deployment(name: str):
 
 
 def _wait_for_incident(name: str, cause: str, timeout: float = 90) -> str | None:
-    """Wait for incident to be created for a deployment."""
+    """Wait for incident to be created for a deployment/pod."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         status, incidents = _request("GET", "/incidents")
         if status == 200:
             for inc in incidents.get("incidents", []):
-                if inc.get("namespace") == "auton-apps" and inc.get("resource") == name and inc.get("cause") == cause:
+                # Match resource like "pod/qa-oom-kind-xxx" where name is "qa-oom-kind"
+                if (inc.get("namespace") == "auton-apps" 
+                    and inc.get("cause") == cause
+                    and inc.get("resource", "").startswith(f"pod/{name}")):
                     return inc["id"]
         time.sleep(2)
     return None
