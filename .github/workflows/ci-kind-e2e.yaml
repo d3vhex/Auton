@@ -181,9 +181,9 @@ jobs:
                   command: ["python3", "-c", "a = []\nwhile True:\n    a.append(b'x' * 1024 * 1024)\n    import time\n    time.sleep(0.01)"]
                   resources:
                     limits:
-                      memory: "16Mi"
+                      memory: "64Mi"
                     requests:
-                      memory: "8Mi"
+                      memory: "32Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
