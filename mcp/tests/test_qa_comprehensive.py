@@ -1357,10 +1357,12 @@ spec:
       containers:
       - name: main
         image: busybox
-        command: ["sh", "-c", "awk 'BEGIN {{for(i=0;i<1000000000;i++) a[i]=i}}'"]
+        command: ["sh", "-c", "mkdir -p /tmp && dd if=/dev/zero of=/tmp/mem bs=1M count=50 2>/dev/null; while true; do sleep 1; done"]
         resources:
           limits:
             memory: "{memory}"
+          requests:
+            memory: "8Mi"
 """
     result = subprocess.run(
         ["kubectl", "apply", "-f", "-"],
