@@ -66,8 +66,10 @@ jobs:
 
       - name: Clean up any existing namespace
         run: |
-          kubectl delete namespace auton --ignore-not-found=true --wait=true --timeout=60s || true
-          # Wait for namespace to be fully gone
+          kubectl delete namespace auton --ignore-not-found=true
+          # Wait for namespace to be truly gone from API server
+          kubectl wait --for=delete namespace/auton --timeout=60s 2>/dev/null || true
+          # Extra safety: verify namespace is gone
           for i in {1..30}; do
             if ! kubectl get namespace auton >/dev/null 2>&1; then
               echo "Namespace auton fully deleted"
@@ -76,6 +78,8 @@ jobs:
             echo "Waiting for namespace auton to be deleted... ($i/30)"
             sleep 2
           done
+          # Small delay to ensure API server has fully processed deletion
+          sleep 3
 
       - name: Install Auton chart
         run: |
@@ -182,8 +186,10 @@ jobs:
 
       - name: Clean up any existing namespace
         run: |
-          kubectl delete namespace auton --ignore-not-found=true --wait=true --timeout=60s || true
-          # Wait for namespace to be fully gone
+          kubectl delete namespace auton --ignore-not-found=true
+          # Wait for namespace to be truly gone from API server
+          kubectl wait --for=delete namespace/auton --timeout=60s 2>/dev/null || true
+          # Extra safety: verify namespace is gone
           for i in {1..30}; do
             if ! kubectl get namespace auton >/dev/null 2>&1; then
               echo "Namespace auton fully deleted"
@@ -192,6 +198,8 @@ jobs:
             echo "Waiting for namespace auton to be deleted... ($i/30)"
             sleep 2
           done
+          # Small delay to ensure API server has fully processed deletion
+          sleep 3
 
       - name: Install Auton chart
         run: |
