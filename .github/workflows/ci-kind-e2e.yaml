@@ -178,7 +178,7 @@ jobs:
                 containers:
                 - name: main
                   image: python:3.12-alpine
-                  command: ["python3", "-c", "a = []\nwhile True:\n    a.append('x' * 1024 * 1024)\n    import time\ntime.sleep(1)"]
+                  command: ["python3", "-c", "a = []\nwhile True:\n    a.append(b'x' * 1024 * 1024)\n    import time\n    time.sleep(0.01)"]
                   resources:
                     limits:
                       memory: "16Mi"
