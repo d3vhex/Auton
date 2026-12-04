@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   kind-e2e:
-    name: Kind E2E — OOM Self-Heal
+    name: Kind E2E - OOM Self-Heal
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,7 +43,7 @@ jobs:
 
       - name: Create kind cluster
         run: |
-          cat > /tmp/kind-config.yaml <<'EOF'
+          cat > /tmp/kind-config.yaml <<'KINDEOF'
           kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
           nodes:
@@ -52,7 +52,7 @@ jobs:
             - containerPort: 30080
               hostPort: 8080
               protocol: TCP
-          EOF
+          KINDEOF
           kind create cluster --name auton-e2e --config /tmp/kind-config.yaml --image kindest/node:v1.30.0
 
       - name: Load auton image into kind
@@ -79,9 +79,7 @@ jobs:
       - name: Clean up any existing namespace
         run: |
           kubectl delete namespace auton --ignore-not-found=true
-          # Wait for namespace to be truly gone from API server
           kubectl wait --for=delete namespace/auton --timeout=60s 2>/dev/null || true
-          # Extra safety: verify namespace is gone
           for i in {1..30}; do
             if ! kubectl get namespace auton >/dev/null 2>&1; then
               echo "Namespace auton fully deleted"
@@ -90,13 +88,11 @@ jobs:
             echo "Waiting for namespace auton to be deleted... ($i/30)"
             sleep 2
           done
-          # Small delay to ensure API server has fully processed deletion
           sleep 3
 
       - name: Create namespace
         run: |
           kubectl create namespace auton
-          # Add Helm ownership metadata so helm can manage the namespace
           kubectl label namespace auton app.kubernetes.io/managed-by=Helm --overwrite
           kubectl annotate namespace auton meta.helm.sh/release-name=auton --overwrite
           kubectl annotate namespace auton meta.helm.sh/release-namespace=auton --overwrite
@@ -152,6 +148,7 @@ jobs:
           exit 1
 
       - name: Debug: check scanner/worker pods before test
+        if: always()
         run: |
           echo "=== Pod status before test ==="
           kubectl -n auton get pods -o wide
@@ -181,7 +178,7 @@ jobs:
           kind delete cluster --name auton-e2e || true
 
   kind-e2e-report:
-    name: Kind E2E — Report-Only Missing Image
+    name: Kind E2E - Report-Only Missing Image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -212,7 +209,7 @@ jobs:
 
       - name: Create kind cluster
         run: |
-          cat > /tmp/kind-config.yaml <<'EOF'
+          cat > /tmp/kind-config.yaml <<'KINDEOF'
           kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
           nodes:
@@ -221,7 +218,7 @@ jobs:
             - containerPort: 30080
               hostPort: 8080
               protocol: TCP
-          EOF
+          KINDEOF
           kind create cluster --name auton-e2e --config /tmp/kind-config.yaml --image kindest/node:v1.30.0
 
       - name: Load auton image into kind
@@ -248,9 +245,7 @@ jobs:
       - name: Clean up any existing namespace
         run: |
           kubectl delete namespace auton --ignore-not-found=true
-          # Wait for namespace to be truly gone from API server
           kubectl wait --for=delete namespace/auton --timeout=60s 2>/dev/null || true
-          # Extra safety: verify namespace is gone
           for i in {1..30}; do
             if ! kubectl get namespace auton >/dev/null 2>&1; then
               echo "Namespace auton fully deleted"
@@ -259,13 +254,11 @@ jobs:
             echo "Waiting for namespace auton to be deleted... ($i/30)"
             sleep 2
           done
-          # Small delay to ensure API server has fully processed deletion
           sleep 3
 
       - name: Create namespace
         run: |
           kubectl create namespace auton
-          # Add Helm ownership metadata so helm can manage the namespace
           kubectl label namespace auton app.kubernetes.io/managed-by=Helm --overwrite
           kubectl annotate namespace auton meta.helm.sh/release-name=auton --overwrite
           kubectl annotate namespace auton meta.helm.sh/release-namespace=auton --overwrite
@@ -319,6 +312,18 @@ jobs:
           echo "API failed to start"
           kill $PORT_FORWARD_PID
           exit 1
+
+      - name: Debug: check scanner/worker pods before test
+        if: always()
+        run: |
+          echo "=== Pod status before test ==="
+          kubectl -n auton get pods -o wide
+          echo ""
+          echo "=== Scanner pod logs (last 50 lines) ==="
+          kubectl -n auton logs -l app=auton-scanner --tail=50 || true
+          echo ""
+          echo "=== Worker pod logs (last 50 lines) ==="
+          kubectl -n auton logs -l app=auton-worker --tail=50 || true
 
       - name: Run report-only missing image test
         env:
