@@ -156,6 +156,62 @@ jobs:
           echo "=== Worker pod logs ==="
           kubectl -n auton logs -l app=auton-worker --tail=50 || true
 
+      - name: Create OOM deployment (dd command)
+        run: |
+          echo "=== Creating OOM deployment ==="
+          kubectl -n auton-apps apply -f - <<'EOF'
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: qa-oom-kind
+            namespace: auton-apps
+            labels:
+              auton.io/demo: "true"
+          spec:
+            replicas: 1
+            selector:
+              matchLabels: {app: qa-oom-kind}
+            template:
+              metadata:
+                labels: {app: qa-oom-kind}
+              spec:
+                containers:
+                - name: main
+                  image: python:3.12-alpine
+                  command: ["python3", "-c", "a = []\nwhile True:\n    a.append('x' * 1024 * 1024)\n    import time\ntime.sleep(1)"]
+                  resources:
+                    limits:
+                      memory: "16Mi"
+                    requests:
+                      memory: "8Mi"
+          EOF
+          echo ""
+          echo "=== Waiting for pod to start ==="
+          for i in {1..60}; do
+            POD=$(kubectl -n auton-apps get pods -l app=qa-oom-kind -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+            if [ -n "$POD" ]; then
+              echo "Pod created: $POD"
+              break
+            fi
+            echo "Waiting for pod... ($i/60)"
+            sleep 2
+          done
+          echo ""
+          echo "=== Waiting for OOM ==="
+          for i in {1..60}; do
+            PHASE=$(kubectl -n auton-apps get pods -l app=qa-oom-kind -o jsonpath='{.items[0].status.phase}' 2>/dev/null)
+            REASON=$(kubectl -n auton-apps get pods -l app=qa-oom-kind -o jsonpath='{.items[0].status.containerStatuses[0].state.waiting.reason}' 2>/dev/null || kubectl -n auton-apps get pods -l app=qa-oom-kind -o jsonpath='{.items[0].status.containerStatuses[0].state.terminated.reason}' 2>/dev/null)
+            echo "Phase: $PHASE, Reason: $REASON"
+            if [ "$REASON" = "OOMKilled" ]; then
+              echo "OOM detected!"
+              break
+            fi
+            sleep 5
+          done
+          echo ""
+          echo "=== Pod events ==="
+          kubectl -n auton-apps get events --field-selector involvedObject.kind=Pod,involvedObject.name=$(kubectl -n auton-apps get pods -l app=qa-oom-kind -o jsonpath='{.items[0].metadata.name}') --sort-by=.metadata.creationTimestamp
+
       - name: Run OOM self-heal test
         env:
           AUTON_BASE_URL: http://localhost:8080
