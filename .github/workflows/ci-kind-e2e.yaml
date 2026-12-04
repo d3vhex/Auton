@@ -59,6 +59,18 @@ jobs:
         run: |
           kind load docker-image auton:local --name auton-e2e
 
+      - name: Wait for kind node to be ready
+        run: |
+          echo "Waiting for kind node to be Ready..."
+          for i in {1..60}; do
+            if kubectl get nodes auton-e2e-control-plane -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null | grep -q True; then
+              echo "Node is Ready"
+              break
+            fi
+            echo "Waiting for node to be Ready... ($i/60)"
+            sleep 2
+          done
+
       - name: Set up Helm
         uses: azure/setup-helm@v4
         with:
@@ -204,6 +216,18 @@ jobs:
       - name: Load auton image into kind
         run: |
           kind load docker-image auton:local --name auton-e2e
+
+      - name: Wait for kind node to be ready
+        run: |
+          echo "Waiting for kind node to be Ready..."
+          for i in {1..60}; do
+            if kubectl get nodes auton-e2e-control-plane -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null | grep -q True; then
+              echo "Node is Ready"
+              break
+            fi
+            echo "Waiting for node to be Ready... ($i/60)"
+            sleep 2
+          done
 
       - name: Set up Helm
         uses: azure/setup-helm@v4

@@ -6,6 +6,7 @@
 queue:
   backend: memory
   prefix: auton
+  redisAuth: false  # memory backend doesn't need Redis auth
 
 # Disable Ollama (no GPU/model needed for repair path tests)
 ollama:
