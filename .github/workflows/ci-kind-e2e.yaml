@@ -24,8 +24,7 @@ jobs:
 
       - name: Build auton image
         working-directory: mcp
-        run: |
-          docker build -t auton:local .
+        run: docker build -t auton:local .
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,7 +42,7 @@ jobs:
 
       - name: Create kind cluster
         run: |
-          cat > /tmp/kind-config.yaml <<'KINDEOF'
+          cat > /tmp/kind-config.yaml <<'EOF'
           kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
           nodes:
@@ -52,12 +51,11 @@ jobs:
             - containerPort: 30080
               hostPort: 8080
               protocol: TCP
-          KINDEOF
+          EOF
           kind create cluster --name auton-e2e --config /tmp/kind-config.yaml --image kindest/node:v1.30.0
 
       - name: Load auton image into kind
-        run: |
-          kind load docker-image auton:local --name auton-e2e
+        run: kind load docker-image auton:local --name auton-e2e
 
       - name: Wait for kind node to be ready
         run: |
@@ -127,8 +125,7 @@ jobs:
           done
 
       - name: Wait for pods to be ready
-        run: |
-          kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
+        run: kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
 
       - name: Verify API health
         run: |
@@ -147,16 +144,16 @@ jobs:
           kill $PORT_FORWARD_PID
           exit 1
 
-      - name: Debug: check scanner/worker pods before test
+      - name: Debug scanner/worker pods
         if: always()
         run: |
           echo "=== Pod status before test ==="
           kubectl -n auton get pods -o wide
           echo ""
-          echo "=== Scanner pod logs (last 50 lines) ==="
+          echo "=== Scanner pod logs ==="
           kubectl -n auton logs -l app=auton-scanner --tail=50 || true
           echo ""
-          echo "=== Worker pod logs (last 50 lines) ==="
+          echo "=== Worker pod logs ==="
           kubectl -n auton logs -l app=auton-worker --tail=50 || true
 
       - name: Run OOM self-heal test
@@ -174,8 +171,7 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: |
-          kind delete cluster --name auton-e2e || true
+        run: kind delete cluster --name auton-e2e || true
 
   kind-e2e-report:
     name: Kind E2E - Report-Only Missing Image
@@ -204,12 +200,11 @@ jobs:
 
       - name: Build auton image
         working-directory: mcp
-        run: |
-          docker build -t auton:local .
+        run: docker build -t auton:local .
 
       - name: Create kind cluster
         run: |
-          cat > /tmp/kind-config.yaml <<'KINDEOF'
+          cat > /tmp/kind-config.yaml <<'EOF'
           kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
           nodes:
@@ -218,12 +213,11 @@ jobs:
             - containerPort: 30080
               hostPort: 8080
               protocol: TCP
-          KINDEOF
+          EOF
           kind create cluster --name auton-e2e --config /tmp/kind-config.yaml --image kindest/node:v1.30.0
 
       - name: Load auton image into kind
-        run: |
-          kind load docker-image auton:local --name auton-e2e
+        run: kind load docker-image auton:local --name auton-e2e
 
       - name: Wait for kind node to be ready
         run: |
@@ -293,8 +287,7 @@ jobs:
           done
 
       - name: Wait for pods to be ready
-        run: |
-          kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
+        run: kubectl -n auton wait --for=condition=Ready pods --all --timeout=180s
 
       - name: Verify API health
         run: |
@@ -313,16 +306,16 @@ jobs:
           kill $PORT_FORWARD_PID
           exit 1
 
-      - name: Debug: check scanner/worker pods before test
+      - name: Debug scanner/worker pods
         if: always()
         run: |
           echo "=== Pod status before test ==="
           kubectl -n auton get pods -o wide
           echo ""
-          echo "=== Scanner pod logs (last 50 lines) ==="
+          echo "=== Scanner pod logs ==="
           kubectl -n auton logs -l app=auton-scanner --tail=50 || true
           echo ""
-          echo "=== Worker pod logs (last 50 lines) ==="
+          echo "=== Worker pod logs ==="
           kubectl -n auton logs -l app=auton-worker --tail=50 || true
 
       - name: Run report-only missing image test
@@ -340,5 +333,4 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: |
-          kind delete cluster --name auton-e2e || true
+        run: kind delete cluster --name auton-e2e || true
