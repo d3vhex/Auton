@@ -67,8 +67,8 @@ scanner:
   interval: 30
   dedupeWindow: 60
   cooldown: 60
-  startupGrace: 30
-  terminationGrace: 30
+  startupGrace: 10
+  terminationGrace: 10
   heartbeat: /tmp/scanner-heartbeat
   watch:
     enabled: false  # polling is fine for CI
