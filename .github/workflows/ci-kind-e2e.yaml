@@ -81,11 +81,15 @@ jobs:
           # Small delay to ensure API server has fully processed deletion
           sleep 3
 
+      - name: Create namespace
+        run: |
+          kubectl create namespace auton
+          echo "Namespace auton created"
+
       - name: Install Auton chart
         run: |
           helm upgrade --install auton charts/auton-chart \
             --namespace auton \
-            --create-namespace \
             --values charts/auton-chart/values-kind.yaml \
             --set image.repository=auton \
             --set image.tag=local \
@@ -201,11 +205,15 @@ jobs:
           # Small delay to ensure API server has fully processed deletion
           sleep 3
 
+      - name: Create namespace
+        run: |
+          kubectl create namespace auton
+          echo "Namespace auton created"
+
       - name: Install Auton chart
         run: |
           helm upgrade --install auton charts/auton-chart \
             --namespace auton \
-            --create-namespace \
             --values charts/auton-chart/values-kind.yaml \
             --set image.repository=auton \
             --set image.tag=local \
