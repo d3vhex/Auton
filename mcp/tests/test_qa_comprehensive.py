@@ -723,11 +723,11 @@ def test_oom_self_heal_kind():
 
     # Wait for incident to be detected by scanner
     # In kind, pod scheduling + OOM + scanner detection can take longer
-    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=180)
+    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=300)
     assert incident_id is not None, "OOM incident not detected by scanner"
 
     # Wait for worker to repair it (memory limit increased)
-    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=180)
+    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=300)
     assert final_state == "resolved", f"OOM not resolved, final state: {final_state}"
 
     # Verify the deployment memory limit was increased

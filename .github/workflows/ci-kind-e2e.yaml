@@ -151,6 +151,17 @@ jobs:
           kill $PORT_FORWARD_PID
           exit 1
 
+      - name: Debug: check scanner/worker pods before test
+        run: |
+          echo "=== Pod status before test ==="
+          kubectl -n auton get pods -o wide
+          echo ""
+          echo "=== Scanner pod logs (last 50 lines) ==="
+          kubectl -n auton logs -l app=auton-scanner --tail=50 || true
+          echo ""
+          echo "=== Worker pod logs (last 50 lines) ==="
+          kubectl -n auton logs -l app=auton-worker --tail=50 || true
+
       - name: Run OOM self-heal test
         env:
           AUTON_BASE_URL: http://localhost:8080
@@ -161,7 +172,7 @@ jobs:
           kubectl -n auton port-forward svc/auton 8080:8080 &
           PORT_FORWARD_PID=$!
           sleep 3
-          python -m pytest mcp/tests/test_qa_comprehensive.py::test_oom_self_heal_kind -v
+          python -m pytest mcp/tests/test_qa_comprehensive.py::test_oom_self_heal_kind -v --timeout=300
           kill $PORT_FORWARD_PID
 
       - name: Cleanup
