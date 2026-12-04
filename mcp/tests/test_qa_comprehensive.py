@@ -718,13 +718,8 @@ def test_oom_self_heal_kind():
     """Create OOM deployment directly → scanner detects → worker repairs → RESOLVED.
     Tests the repair path without requiring the LLM executor (ops).
     This is the kind CI test: no GPU, no Ollama, no ops pod needed."""
-    # Create OOM deployment directly via kubectl (not through agent)
-    _create_oom_deployment("qa-oom-kind", "16Mi")
-
-    # Wait for pod to be created and start OOMing
-    _wait_for_pod_oom("qa-oom-kind", timeout=180)
-
-    # Wait for incident to be detected by scanner
+    # Note: The CI workflow creates the OOM deployment and waits for OOM.
+    # We just need to wait for the incident to be detected by scanner.
     # In kind, pod scheduling + OOM + scanner detection can take longer
     incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=300)
     assert incident_id is not None, "OOM incident not detected by scanner"
