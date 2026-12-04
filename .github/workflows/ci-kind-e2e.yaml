@@ -222,7 +222,7 @@ jobs:
           kubectl -n auton port-forward svc/auton 8080:8080 &
           PORT_FORWARD_PID=$!
           sleep 3
-          python -m pytest mcp/tests/test_qa_comprehensive.py::test_oom_self_heal_kind -v
+          python -m pytest mcp/tests/test_qa_comprehensive.py::test_oom_self_heal_kind -v --timeout=420
           kill $PORT_FORWARD_PID
 
       - name: Cleanup

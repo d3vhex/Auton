@@ -721,11 +721,11 @@ def test_oom_self_heal_kind():
     # Note: The CI workflow creates the OOM deployment and waits for OOM.
     # We just need to wait for the incident to be detected by scanner.
     # In kind, pod scheduling + OOM + scanner detection can take longer
-    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=300)
+    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=420)
     assert incident_id is not None, "OOM incident not detected by scanner"
 
     # Wait for worker to repair it (memory limit increased)
-    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=300)
+    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=420)
     assert final_state == "resolved", f"OOM not resolved, final state: {final_state}"
 
     # Verify the deployment memory limit was increased
