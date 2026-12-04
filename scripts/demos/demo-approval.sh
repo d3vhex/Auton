@@ -6,7 +6,7 @@
 set -euo pipefail
 
 NS="auton-apps"
-NAME="demo-approval"
+export NAME="demo-approval"
 
 if [[ -z "${AGENT_API_TOKEN:-}" ]]; then
     echo "AGENT_API_TOKEN not set. Run: export AGENT_API_TOKEN=\$(kubectl -n auton get secret auton-api-token -o jsonpath='{.data.token}' | base64 -d)"
