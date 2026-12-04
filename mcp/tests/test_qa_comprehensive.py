@@ -721,6 +721,9 @@ def test_oom_self_heal_kind():
     # Create OOM deployment directly via kubectl (not through agent)
     _create_oom_deployment("qa-oom-kind", "16Mi")
 
+    # Wait for pod to be created and start OOMing
+    _wait_for_pod_oom("qa-oom-kind", timeout=180)
+
     # Wait for incident to be detected by scanner
     # In kind, pod scheduling + OOM + scanner detection can take longer
     incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=300)
@@ -1417,6 +1420,48 @@ def _wait_for_task_status(incident_id: str, expected_status: str, timeout: float
                     return task["id"]
         time.sleep(2)
     return None
+
+
+def _wait_for_pod_oom(name: str, timeout: float = 180) -> None:
+    """Wait for pod to be created, start running, and OOM."""
+    import subprocess
+    deadline = time.time() + timeout
+    
+    # Wait for pod to be created
+    pod_name = None
+    while time.time() < deadline:
+        result = subprocess.run(
+            ["kubectl", "-n", "auton-apps", "get", "pods", "-l", f"app={name}", "-o", "jsonpath={{.items[0].metadata.name}}"],
+            capture_output=True, text=True
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            pod_name = result.stdout.strip()
+            break
+        time.sleep(2)
+    
+    if not pod_name:
+        raise AssertionError(f"Pod for {name} not created within {timeout}s")
+    
+    # Wait for pod to OOM
+    while time.time() < deadline:
+        result = subprocess.run(
+            ["kubectl", "-n", "auton-apps", "get", "pod", pod_name, "-o", "jsonpath={{.status.containerStatuses[0].state.terminated.reason}}"],
+            capture_output=True, text=True
+        )
+        reason = result.stdout.strip()
+        if reason == "OOMKilled":
+            return
+        # Also check waiting reason
+        result = subprocess.run(
+            ["kubectl", "-n", "auton-apps", "get", "pod", pod_name, "-o", "jsonpath={{.status.containerStatuses[0].state.waiting.reason}}"],
+            capture_output=True, text=True
+        )
+        wait_reason = result.stdout.strip()
+        if wait_reason == "OOMKilled":
+            return
+        time.sleep(5)
+    
+    raise AssertionError(f"Pod {pod_name} did not OOM within {timeout}s")
 
 
 def _get_pods_by_label(key: str, value: str) -> list:
