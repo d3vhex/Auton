@@ -98,7 +98,25 @@ jobs:
             --set image.repository=auton \
             --set image.tag=local \
             --set image.pullPolicy=IfNotPresent \
-            --wait --timeout=120s
+            --wait --timeout=180s
+
+      - name: Debug pod status
+        if: always()
+        run: |
+          echo "=== Pod status ==="
+          kubectl -n auton get pods -o wide
+          echo ""
+          echo "=== Pod events ==="
+          kubectl -n auton get events --sort-by=.metadata.creationTimestamp
+          echo ""
+          echo "=== PVC status ==="
+          kubectl -n auton get pvc
+          echo ""
+          echo "=== Image on nodes ==="
+          for node in $(kind get nodes --name auton-e2e); do
+            echo "--- $node ---"
+            docker exec $node crictl images | grep auton || echo "No auton image found"
+          done
 
       - name: Wait for pods to be ready
         run: |
@@ -226,7 +244,25 @@ jobs:
             --set image.repository=auton \
             --set image.tag=local \
             --set image.pullPolicy=IfNotPresent \
-            --wait --timeout=120s
+            --wait --timeout=180s
+
+      - name: Debug pod status
+        if: always()
+        run: |
+          echo "=== Pod status ==="
+          kubectl -n auton get pods -o wide
+          echo ""
+          echo "=== Pod events ==="
+          kubectl -n auton get events --sort-by=.metadata.creationTimestamp
+          echo ""
+          echo "=== PVC status ==="
+          kubectl -n auton get pvc
+          echo ""
+          echo "=== Image on nodes ==="
+          for node in $(kind get nodes --name auton-e2e); do
+            echo "--- $node ---"
+            docker exec $node crictl images | grep auton || echo "No auton image found"
+          done
 
       - name: Wait for pods to be ready
         run: |
