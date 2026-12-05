@@ -177,8 +177,8 @@ jobs:
               spec:
                 containers:
                 - name: main
-                  image: python:3.12-alpine
-                  command: ["python", "-c", "a = bytearray(2*1024*1024); while True: a += bytearray(2*1024*1024); import time; time.sleep(0.1)"]
+                  image: busybox:1.36
+                  command: ["sh", "-c", "a=$(head -c 1000000 /dev/zero | tr '\\0' 'x'); while true; do a=\"$a$a\"; sleep 0.5; done"]
                   resources:
                     limits:
                       memory: "32Mi"
