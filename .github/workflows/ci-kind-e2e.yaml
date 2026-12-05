@@ -181,7 +181,7 @@ jobs:
                   command: ["sh", "-c", "mkdir -p /tmp && dd if=/dev/zero of=/tmp/mem bs=1M count=20 2>/dev/null; while true; do sleep 1; done"]
                   resources:
                     limits:
-                      memory: "16Mi"
+                      memory: "32Mi"
                     requests:
                       memory: "8Mi"
           EOF
