@@ -177,8 +177,8 @@ jobs:
               spec:
                 containers:
                 - name: main
-                  image: alexeiled/stress-ng:latest
-                  command: ["stress-ng", "--vm", "1", "--vm-bytes", "50M", "--vm-keep", "--timeout", "300"]
+                  image: polinux/stress
+                  command: ["stress", "--vm", "1", "--vm-bytes", "100M", "--vm-keep", "--timeout", "300"]
                   resources:
                     limits:
                       memory: "64Mi"
