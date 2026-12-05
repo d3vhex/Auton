@@ -181,7 +181,7 @@ jobs:
                   command: ["python", "-c", "a = bytearray(28*1024*1024); import time; while True: time.sleep(1)"]
                   resources:
                     limits:
-                      memory: "32Mi"
+                      memory: "16Mi"
                     requests:
                       memory: "8Mi"
           EOF
