@@ -178,12 +178,12 @@ jobs:
                 containers:
                 - name: main
                   image: busybox:1.36
-                  command: ["sh", "-c", "awk 'BEGIN {for(i=0;i<1000000000;i++) a[i]=i}'"]
+                  command: ["sh", "-c", "while true; do a=$(dd if=/dev/zero bs=1M count=10 2>/dev/null)$a; sleep 0.1; done"]
                   resources:
                     limits:
-                      memory: "16Mi"
+                      memory: "64Mi"
                     requests:
-                      memory: "8Mi"
+                      memory: "32Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
