@@ -177,8 +177,8 @@ jobs:
               spec:
                 containers:
                 - name: main
-                  image: busybox:1.36
-                  command: ["sh", "-c", "awk 'BEGIN {for(i=0;i<1000000000;i++) a[i]=i}'"]
+                  image: python:3.12-alpine
+                  command: ["python", "-c", "a = []; import time; while True: a.append(bytearray(1024*1024)); time.sleep(0.01)"]
                   resources:
                     limits:
                       memory: "16Mi"
