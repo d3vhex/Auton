@@ -177,13 +177,13 @@ jobs:
               spec:
                 containers:
                 - name: main
-                  image: busybox:1.36
-                  command: ["sh", "-c", "a=$(dd if=/dev/zero bs=1M count=10 2>/dev/null); while true; do a=\"${a}${a}\"; sleep 0.5; done"]
+                  image: python:3.12-alpine
+                  command: ["python", "-c", "a = []; import time; while True: a.append(bytearray(1024*1024)); time.sleep(0.05)"]
                   resources:
                     limits:
-                      memory: "16Mi"
-                    requests:
                       memory: "8Mi"
+                    requests:
+                      memory: "4Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
