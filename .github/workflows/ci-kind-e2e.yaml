@@ -178,10 +178,10 @@ jobs:
                 containers:
                 - name: main
                   image: busybox:1.36
-                  command: ["sh", "-c", "mkdir -p /tmp && dd if=/dev/zero of=/tmp/mem bs=1M count=50 2>/dev/null; while true; do sleep 1; done"]
+                  command: ["sh", "-c", "a=$(dd if=/dev/zero bs=1M count=10 2>/dev/null); while true; do a=\"${a}${a}\"; sleep 0.5; done"]
                   resources:
                     limits:
-                      memory: "32Mi"
+                      memory: "16Mi"
                     requests:
                       memory: "8Mi"
           EOF
