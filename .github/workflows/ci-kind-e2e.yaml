@@ -178,7 +178,7 @@ jobs:
                 containers:
                 - name: main
                   image: python:3.12-alpine
-                  command: ["python", "-c", "a = bytearray(50*1024*1024); import time; time.sleep(300)"]
+                  command: ["python", "-c", "import mmap, os; fd = os.open('/dev/zero', os.O_RDONLY); m = mmap.mmap(fd, 50*1024*1024, prot=mmap.PROT_READ); import time; time.sleep(300)"]
                   resources:
                     limits:
                       memory: "8Mi"
