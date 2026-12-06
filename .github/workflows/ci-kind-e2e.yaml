@@ -178,12 +178,12 @@ jobs:
                 containers:
                 - name: main
                   image: polinux/stress
-                  command: ["stress", "--vm", "1", "--vm-bytes", "100M", "--vm-keep", "--timeout", "300"]
+                  command: ["stress", "--vm", "1", "--vm-bytes", "50M", "--vm-keep", "--timeout", "300"]
                   resources:
                     limits:
-                      memory: "8Mi"
-                    requests:
                       memory: "4Mi"
+                    requests:
+                      memory: "2Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
