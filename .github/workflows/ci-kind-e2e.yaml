@@ -177,13 +177,13 @@ jobs:
               spec:
                 containers:
                 - name: main
-                  image: python:3.12-alpine
-                  command: ["python", "-c", "a = []; import time; while True: a.append(bytearray(1024*1024)); time.sleep(0.01)"]
+                  image: polinux/stress
+                  command: ["stress", "--vm", "1", "--vm-bytes", "100M", "--vm-keep", "--timeout", "300"]
                   resources:
                     limits:
-                      memory: "24Mi"
+                      memory: "16Mi"
                     requests:
-                      memory: "12Mi"
+                      memory: "8Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
