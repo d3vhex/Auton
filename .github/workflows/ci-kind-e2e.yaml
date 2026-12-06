@@ -178,12 +178,12 @@ jobs:
                 containers:
                 - name: main
                   image: python:3.12-alpine
-                  command: ["python", "-c", "a = []; import time; while True: a.append(bytearray(1024*1024)); time.sleep(0.05)"]
+                  command: ["python", "-c", "a = []; import time; while True: a.append(bytearray(2*1024*1024)); time.sleep(0.05)"]
                   resources:
                     limits:
-                      memory: "8Mi"
+                      memory: "16Mi"
                     requests:
-                      memory: "4Mi"
+                      memory: "8Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
