@@ -181,9 +181,9 @@ jobs:
                   command: ["stress", "--vm", "1", "--vm-bytes", "100M", "--vm-keep", "--timeout", "300"]
                   resources:
                     limits:
-                      memory: "16Mi"
-                    requests:
                       memory: "8Mi"
+                    requests:
+                      memory: "4Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
