@@ -181,9 +181,9 @@ jobs:
                   command: ["python", "-c", "a = bytearray(50*1024*1024); import time; time.sleep(300)"]
                   resources:
                     limits:
-                      memory: "8Mi"
+                      memory: "16Mi"
                     requests:
-                      memory: "4Mi"
+                      memory: "8Mi"
           EOF
           echo ""
           echo "=== Waiting for pod to start ==="
