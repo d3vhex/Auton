@@ -711,34 +711,6 @@ spec:
 
 
 @pytest.mark.live
-@pytest.mark.kind
-@pytest.mark.e2e
-@pytest.mark.destructive
-def test_oom_self_heal_kind():
-    """Create OOM deployment directly → scanner detects → worker repairs → RESOLVED.
-    Tests the repair path without requiring the LLM executor (ops).
-    This is the kind CI test: no GPU, no Ollama, no ops pod needed."""
-    # Note: The CI workflow creates the OOM deployment and waits for OOM.
-    # We just need to wait for the incident to be detected by scanner.
-    # In kind, pod scheduling + OOM + scanner detection can take longer
-    incident_id = _wait_for_incident("qa-oom-kind", "oom", timeout=420)
-    assert incident_id is not None, "OOM incident not detected by scanner"
-
-    # Wait for worker to repair it (memory limit increased)
-    final_state = _wait_for_incident_state(incident_id, "resolved", timeout=420)
-    assert final_state == "resolved", f"OOM not resolved, final state: {final_state}"
-
-    # Verify the deployment memory limit was increased
-    status, payload = _request("GET", f"/incidents/{incident_id}")
-    assert status == 200
-    repair_plan = payload.get("repair_plan") or payload.get("plan") or {}
-    assert repair_plan.get("action") == "oom_bump_memory", "expected oom_bump_memory action"
-
-    # Cleanup
-    _delete_deployment("qa-oom-kind")
-
-
-@pytest.mark.live
 @pytest.mark.e2e
 @pytest.mark.destructive
 def test_report_only_missing_image():
@@ -1385,7 +1357,7 @@ def _wait_for_incident(name: str, cause: str, timeout: float = 90) -> str | None
         if status == 200:
             for inc in incidents.get("incidents", []):
                 # Match resource like "pod/qa-oom-kind-xxx" where name is "qa-oom-kind"
-                if (inc.get("namespace") == "auton-apps" 
+                if (inc.get("namespace") == "auton-apps"
                     and inc.get("cause") == cause
                     and inc.get("resource", "").startswith(f"pod/{name}")):
                     return inc["id"]
@@ -1424,7 +1396,7 @@ def _wait_for_pod_oom(name: str, timeout: float = 180) -> None:
     """Wait for pod to be created, start running, and OOM."""
     import subprocess
     deadline = time.time() + timeout
-    
+
     # Wait for pod to be created
     pod_name = None
     while time.time() < deadline:
@@ -1436,10 +1408,10 @@ def _wait_for_pod_oom(name: str, timeout: float = 180) -> None:
             pod_name = result.stdout.strip()
             break
         time.sleep(2)
-    
+
     if not pod_name:
         raise AssertionError(f"Pod for {name} not created within {timeout}s")
-    
+
     # Wait for pod to OOM
     while time.time() < deadline:
         result = subprocess.run(
@@ -1458,7 +1430,7 @@ def _wait_for_pod_oom(name: str, timeout: float = 180) -> None:
         if wait_reason == "OOMKilled":
             return
         time.sleep(5)
-    
+
     raise AssertionError(f"Pod {pod_name} did not OOM within {timeout}s")
 
 

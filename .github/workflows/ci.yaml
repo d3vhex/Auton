@@ -80,7 +80,7 @@ jobs:
       - name: Install Python deps
         working-directory: mcp
         run: |
-          pip install --quiet pytest selenium webdriver-manager
+          pip install --quiet -r requirements.txt pytest selenium webdriver-manager
 
       - name: Build UI test image
         run: |
