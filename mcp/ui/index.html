@@ -1531,7 +1531,7 @@ async function apiJson(path, opts) {
 
 function tokenGuard(statusEl) {
   if (!needsToken()) return false;
-  setStatus(statusEl, "Token required — click "API access".", true);
+  setStatus(statusEl, "Token required — click 'API access'.", true);
   openAuthModal("");
   return true;
 }
@@ -3225,7 +3225,7 @@ function wire() {
   // -- auth ------------------------------------------------------------
   $("token-btn").addEventListener("click", () => openAuthModal(""));
   $("banner-token").addEventListener("click", () => openAuthModal(""));
-  $("token-cancel").addEventEventListener("click", closeAuthModal);
+  $("token-cancel").addEventListener("click", closeAuthModal);
   $("auth-modal").addEventListener("click", (ev) => {
     if (ev.target === $("auth-modal")) closeAuthModal();
   });
@@ -3245,7 +3245,7 @@ function wire() {
   });
   $("token-save").addEventListener("click", () => {
     saveToken($("token-input").value, false);
-    setTokenMsg(state.token ? "Saved. Click "Test and save" to verify it."
+    setTokenMsg(state.token ? "Saved. Click 'Test and save' to verify it."
       : "Token removed.");
   });
   $("token-test").addEventListener("click", async () => {

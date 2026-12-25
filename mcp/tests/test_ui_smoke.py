@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.request
 
 import pytest
@@ -177,6 +180,36 @@ def test_ui_svg_icons():
     assert '<svg class="sprite"' in html
     assert '<symbol id="i-' in html
     assert '<use href="#i-' in html
+
+
+def test_ui_javascript_boots_without_errors():
+    """The inline JS parses, runs, and updates the UI (no inert 'checking...')."""
+    chrome = next(
+        (path for name in ("google-chrome", "google-chrome-stable", "chromium",
+                           "chromium-browser", "chrome")
+         if (path := shutil.which(name))),
+        None,
+    )
+    if not chrome:
+        pytest.skip("Chrome is not installed")
+    with tempfile.TemporaryDirectory() as profile:
+        result = subprocess.run(
+            [
+                chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+                f"--user-data-dir={profile}", "--enable-logging=stderr", "--v=0",
+                "--virtual-time-budget=6000", "--dump-dom", BASE_URL + "/",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    assert result.returncode == 0, result.stderr[-1000:]
+    assert 'id="health-text">API ok' in result.stdout, (
+        "UI JavaScript did not boot — health chip never updated from 'checking…'"
+    )
+    assert "Uncaught" not in result.stderr, (
+        "UI JavaScript threw an uncaught error:\n" + result.stderr[-1000:]
+    )
 
 
 if __name__ == "__main__":
