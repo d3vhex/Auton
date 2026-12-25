@@ -287,7 +287,7 @@ See the [Architecture](#architecture-details) section above for the ASCII diagra
 
 | Manifest (`yamls/`) | Namespace | What it creates | Image | Service |
 |---|---|---|---|---|
-| `k8s-ds-amdgpu-dp.yaml` | `kube-system` | `amdgpu-device-plugin-daemonset` (registers `amd.com/gpu`) | `rocm/k8s-device-plugin:v1.0.0` | — |
+| `k8s-ds-amdgpu-dp.yaml` | `kube-system` | `amdgpu-device-plugin-daemonset` (registers `amd.com/gpu`) | `rocm/k8s-device-plugin@sha256:253ff589cf1e2ae5486fbbcc24e29b529f90d67732edfdaf582731652c42ad69` | — |
 | `gpu-test.yaml` | `auton` | One-shot `rocminfo` pod (GPU smoke test) | `rocm/rocm-terminal:v6.2` | — |
 | `namespace.yaml` | — | `auton` namespace | — | — |
 | `auton-apps.yaml` | — | `auton-apps` namespace + quota + LimitRange | — | — |

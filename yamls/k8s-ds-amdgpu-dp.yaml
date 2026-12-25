@@ -20,7 +20,7 @@ spec:
       - key: CriticalAddonsOnly
         operator: Exists
       containers:
-      - image: rocm/k8s-device-plugin:v1.0.0
+      - image: rocm/k8s-device-plugin@sha256:253ff589cf1e2ae5486fbbcc24e29b529f90d67732edfdaf582731652c42ad69
         name: amdgpu-dp-cntr
         securityContext:
           privileged: true

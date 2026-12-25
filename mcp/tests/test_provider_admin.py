@@ -149,39 +149,41 @@ def test_audit_failure_refuses_the_write(files, monkeypatch):
 # --------------------------------------------------------------------------- #
 
 def test_kubectl_store_patches_only_the_named_objects(monkeypatch, audit_dir):
-    import k8s_tools
+    import k8s_ops
 
     monkeypatch.setenv("AGENT_PROVIDER_STORE", "kubectl")
     monkeypatch.setenv("AGENT_PROVIDER_NAMESPACE", "auton")
-    calls: list[list[str]] = []
+    calls: list[tuple] = []
 
-    def fake_execute(args, stdin=None, timeout=30, namespace=None):
-        calls.append([namespace or "", *args])
-        return "", None
+    def fake_patch(resource, name, patch, patch_type="merge", namespace=""):
+        calls.append((resource, name, json.loads(patch), patch_type, namespace))
+        return {}
 
-    monkeypatch.setattr(k8s_tools, "_execute", fake_execute)
+    monkeypatch.setattr(k8s_ops, "patch_object", fake_patch)
     monkeypatch.setattr(llm, "_api_key", lambda: "")
 
     provider_admin.apply({"provider": "gemini", "model": "gemini-2.0-flash",
                           "api_key": "sk-gemini-987654"})
 
-    assert calls[0][:4] == ["auton", "patch", "configmap", "auton-model-config"]
-    assert calls[1][:4] == ["auton", "patch", "secret", "auton-model"]
-    config_patch = json.loads(calls[0][calls[0].index("-p") + 1])
-    assert config_patch["data"]["provider"] == "gemini"
-    secret_patch = json.loads(calls[1][calls[1].index("-p") + 1])
-    assert secret_patch["stringData"]["api-key"] == "sk-gemini-987654"
+    assert calls[0][0] == "configmaps"
+    assert calls[0][1] == "auton-model-config"
+    assert calls[0][2]["data"]["provider"] == "gemini"
+    assert calls[0][3] == "merge" and calls[0][4] == "auton"
+    assert calls[1][0] == "secrets"
+    assert calls[1][1] == "auton-model"
+    assert calls[1][2]["stringData"]["api-key"] == "sk-gemini-987654"
 
 
 def test_kubectl_failure_is_reported_and_audited(monkeypatch, audit_dir):
-    import k8s_tools
+    import k8s_api
+    import k8s_ops
 
     monkeypatch.setenv("AGENT_PROVIDER_STORE", "kubectl")
 
-    def fake_execute(args, stdin=None, timeout=30, namespace=None):
-        return "", '{"error": "Forbidden"}'
+    def fake_patch(resource, name, patch, patch_type="merge", namespace=""):
+        raise k8s_api.ApiForbidden("Forbidden")
 
-    monkeypatch.setattr(k8s_tools, "_execute", fake_execute)
+    monkeypatch.setattr(k8s_ops, "patch_object", fake_patch)
     with pytest.raises(provider_admin.ProviderError, match="Forbidden"):
         provider_admin.apply({"max_tokens": 2048})
 

@@ -11,7 +11,10 @@ Two stores:
       patch ConfigMap `auton-model-config` and Secret `auton-model` in
       AGENT_PROVIDER_NAMESPACE (default AGENT_NAMESPACE, i.e. `auton`).
       Requires only `patch` on those two named objects (see auton-rbac.yaml);
-      the API never needs `get secrets`.
+      the API never needs `get` or `get secrets`. The write goes straight to
+      the API server (PATCH), not through `kubectl patch`, because `kubectl
+      patch` performs a GET before patching and the API identity deliberately
+      has no `get` permission.
 
   AGENT_PROVIDER_STORE=files
       write $AGENT_MODEL_DIR/config/* and $AGENT_MODEL_DIR/secret/api-key
@@ -220,35 +223,36 @@ def _write_files(plan: dict) -> str:
 
 
 def _write_kubectl(plan: dict) -> str:
-    import k8s_tools
+    """Write the plan through the direct Kubernetes API (PATCH only).
+
+    `kubectl patch` issues a GET first to read the current object, which the
+    API identity is deliberately not allowed to do. A merge PATCH straight to
+    the API server needs only the `patch` verb granted by the Role.
+    """
+    import k8s_api
+    import k8s_ops
 
     ns = namespace()
+
+    def patch(resource: str, name: str, body: dict, what: str) -> None:
+        try:
+            k8s_ops.patch_object(resource, name, json.dumps(body), "merge", ns)
+        except k8s_api.ApiError as exc:
+            raise ProviderError(f"cannot update {what} {name}: {exc}") from None
+
     steps: list[str] = []
     if plan["config_changes"]:
-        patch = json.dumps({"data": plan["config_changes"]})
-        _, error = k8s_tools._execute(  # noqa: SLF001 - shared kubectl helper
-            ["patch", "configmap", configmap_name(), "--type", "merge",
-             "-p", patch], namespace=ns)
-        if error:
-            raise ProviderError(f"cannot update ConfigMap "
-                                f"{configmap_name()}: {error}")
+        patch("configmaps", configmap_name(),
+              {"data": plan["config_changes"]}, "ConfigMap")
         steps.append("configmap")
     if plan["api_key"]:
-        patch = json.dumps({"stringData": {SECRET_FIELD: plan["api_key"]}})
-        _, error = k8s_tools._execute(
-            ["patch", "secret", secret_name(), "--type", "merge", "-p", patch],
-            namespace=ns)
-        if error:
-            raise ProviderError(f"cannot update Secret {secret_name()}: {error}")
+        patch("secrets", secret_name(),
+              {"stringData": {SECRET_FIELD: plan["api_key"]}}, "Secret")
         steps.append("key")
     elif plan["clear_key"]:
         # null removes the key from the map (JSON merge-patch semantics).
-        patch = json.dumps({"data": {SECRET_FIELD: None}})
-        _, error = k8s_tools._execute(
-            ["patch", "secret", secret_name(), "--type", "merge", "-p", patch],
-            namespace=ns)
-        if error:
-            raise ProviderError(f"cannot clear Secret {secret_name()}: {error}")
+        patch("secrets", secret_name(),
+              {"data": {SECRET_FIELD: None}}, "Secret")
         steps.append("key-cleared")
     return ", ".join(steps) or "no change"
 

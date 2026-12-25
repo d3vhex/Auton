@@ -193,7 +193,7 @@ detected → triage → diagnosing → planning → policy_check
 - `ollama/ollama:0.5.7`
 - `redis:7.2-alpine`
 - `docker.n8n.io/n8nio/n8n:1.78.1`
-- `rocm/k8s-device-plugin:v1.0.0`
+- `rocm/k8s-device-plugin@sha256:253ff589cf1e2ae5486fbbcc24e29b529f90d67732edfdaf582731652c42ad69` (there is no published `v1.0.0` tag; digests make the pin immutable)
 - `rocm/rocm-terminal:v6.2`
 
 The agent image is built locally as `auton:local` and imported to k3d. The chart version (`Chart.yaml`) is the single source of truth for `auton_build_info` metric.
