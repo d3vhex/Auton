@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import time
 
 import audit
 import llm
@@ -40,6 +41,8 @@ import llm
 FIELDS = ("provider", "base_url", "model", "max_tokens", "data_policy")
 POLICIES = ("redact", "allow", "local-only")
 SECRET_FIELD = "api-key"
+DEFAULT_SYNC_TIMEOUT = 180.0
+DEFAULT_SYNC_POLL = 1.0
 
 
 class ProviderError(ValueError):
@@ -222,6 +225,58 @@ def _write_files(plan: dict) -> str:
     return "wrote config"
 
 
+def _env_float(name: str, default: float) -> float:
+    try:
+        return max(0.0, float(os.environ.get(name, default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _sync_timeout() -> float:
+    return _env_float("AGENT_PROVIDER_SYNC_TIMEOUT", DEFAULT_SYNC_TIMEOUT)
+
+
+def _sync_poll() -> float:
+    return max(0.05, _env_float("AGENT_PROVIDER_SYNC_POLL", DEFAULT_SYNC_POLL))
+
+
+def _projection_matches(plan: dict) -> bool:
+    """True when this process reads the configuration that was just written.
+
+    ConfigMap/Secret are mounted as projected volumes: kubelet refreshes them
+    asynchronously (typically within a minute). Until that happens `llm`
+    still sees the previous provider, so an immediate test or a response
+    built from `describe()` would report the old one.
+    """
+    try:
+        cfg = llm.config()
+    except llm.LLMError:
+        return False
+    for name in FIELDS:
+        actual = str(cfg[name]) if name == "max_tokens" else cfg[name]
+        if actual != str(plan["config"][name]):
+            return False
+    if plan["api_key"] and cfg["api_key"] != plan["api_key"]:
+        return False
+    if plan["clear_key"] and cfg["api_key"]:
+        return False
+    return True
+
+
+def _wait_for_projection(plan: dict, *, timeout: float | None = None,
+                         poll: float | None = None) -> bool:
+    timeout = _sync_timeout() if timeout is None else timeout
+    poll = _sync_poll() if poll is None else max(0.05, poll)
+    deadline = time.monotonic() + timeout
+    while True:
+        if _projection_matches(plan):
+            return True
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        time.sleep(min(poll, remaining))
+
+
 def _write_kubectl(plan: dict) -> str:
     """Write the plan through the direct Kubernetes API (PATCH only).
 
@@ -280,6 +335,11 @@ def apply(payload: dict, *, actor: str = "api-manual") -> dict:
     try:
         result = (_write_files(plan) if store() == "files"
                   else _write_kubectl(plan))
+        if not _wait_for_projection(plan):
+            raise ProviderError(
+                f"settings were written ({result}) but the projected config "
+                f"did not refresh within {_sync_timeout():g}s; the pod may "
+                "still be using the previous provider")
     except ProviderError as exc:
         audit.finish(audit_id, status="failed", result=str(exc), actor=actor)
         raise

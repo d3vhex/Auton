@@ -400,17 +400,19 @@ There are two write paths, and they produce the same result:
 - `scripts/set-provider.sh` (host, kubeconfig) — waits for the projected volume
   and runs the round-trip.
 - `POST /provider` / `DELETE /provider/key` (UI or API) — `provider_admin.py`
-  validates, audits (`provider_update`, key never recorded), then patches the
-  named ConfigMap/Secret. `AGENT_PROVIDER_STORE=files` writes the files directly
-  for local development. The API identity may `patch` only
-  `auton-model-config` and `auton-model` (`resourceNames` in the `auton-api`
-  Role); it cannot read secrets or touch workloads.
+  validates, audits (`provider_update`, key never recorded), then merge-patches
+  the named ConfigMap/Secret directly through the Kubernetes API (not
+  `kubectl patch`, which issues a `GET` first) and waits for the projected
+  volume to reflect the write before answering. `AGENT_PROVIDER_STORE=files`
+  writes the files directly for local development. The API identity may
+  `patch` only `auton-model-config` and `auton-model` (`resourceNames` in the
+  `auton-api` Role); it cannot read secrets or touch workloads.
 
 | Provider | Transport | Notes |
 |---|---|---|
 | `ollama` | `ollama.AsyncClient` | Default; native `tool_calls` are preserved |
 | `openai` | `POST {base}/chat/completions` | `tools` as function definitions |
-| `gemini` | same OpenAI-compatible endpoint | `base_url` defaults to Google's `/v1beta/openai` |
+| `gemini` | same OpenAI-compatible endpoint | `base_url` defaults to Google's `/v1beta/openai`; default model `gemini-3.8-flash` |
 | `anthropic` (`claude`) | `POST {base}/v1/messages` | system prompt separate, `tool_use` blocks |
 | `custom` | OpenAI-compatible | `base_url` required (vLLM, LM Studio, llama.cpp) |
 
@@ -438,9 +440,11 @@ scripts/set-provider.sh --provider openai --model gpt-4o-mini \
 scripts/set-provider.sh --provider ollama --clear-key --test
 ```
 
-`GET /provider` returns `{provider, model, base_url, data_policy,
+`GET /provider` returns `{provider, model, base_url, max_tokens, data_policy,
 local_model_enabled, api_key_set, api_key_hint}` — never the raw key.
-`POST /provider/test` sends one tiny completion (`502` on failure).
+`POST /provider` patches the ConfigMap/Secret and waits for the projected files
+to refresh before returning; `POST /provider/test` sends one tiny completion
+through the active provider (`502` on failure).
 
 ---
 

@@ -50,7 +50,7 @@ ALIASES = {"claude": "anthropic", "local": "ollama", "openai-compatible": "opena
 DEFAULT_MODELS = {
     "ollama": "qwen2.5-coder:7b-instruct",
     "openai": "gpt-4o-mini",
-    "gemini": "gemini-2.0-flash",
+    "gemini": "gemini-3.8-flash",
     "anthropic": "claude-sonnet-4-5",
     "custom": "",
 }
@@ -156,6 +156,7 @@ def provider_info() -> dict:
         "provider": cfg["provider"],
         "model": cfg["model"],
         "base_url": cfg["base_url"],
+        "max_tokens": cfg["max_tokens"],
         "data_policy": cfg["data_policy"],
         "local_model_enabled": cfg["is_local"],
         "api_key_set": bool(cfg["api_key"]),

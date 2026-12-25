@@ -63,6 +63,7 @@ def test_provider_info_never_leaks_the_key(cfgdir, monkeypatch):
     monkeypatch.setenv("AGENT_LLM_API_KEY", "sk-abcdefghijklmnop")
     info = llm.provider_info()
     assert info["api_key_set"] is True
+    assert info["max_tokens"] == 1024
     assert "abcdefghijklmnop" not in json.dumps(info)
     assert info["api_key_hint"] == "sk-…mnop"
 

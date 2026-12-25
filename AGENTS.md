@@ -236,6 +236,12 @@ manifests, trust the code/manifests.
   `data_policy=redact` (default) masks tokens/passwords/keys/bearer headers
   before anything leaves the cluster; `local-only` refuses remote providers.
   `GET /provider` (masked) and `POST /provider/test` expose the state.
+  `POST /provider` writes the ConfigMap/Secret with a direct merge `PATCH`
+  (never `kubectl patch`, which does a `GET` first and the `auton-api` Role
+  has no `get`) and then waits (up to `AGENT_PROVIDER_SYNC_TIMEOUT`, 180 s)
+  for kubelet to refresh the projected volume before returning, so the
+  response and an immediate `/provider/test` reflect the new provider. The
+  `gemini` default model is `gemini-3.8-flash` (`gemini-2.0-flash` is retired).
 - `agent_core.py` accepts both native Ollama `tool_calls` and JSON tool calls
   parsed from message text (`extract_tool_call`), repairs odd argument shapes
   with `coerce_args()` (string / `[]` / bare value), and compacts old

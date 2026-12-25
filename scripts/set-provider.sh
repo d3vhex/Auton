@@ -26,7 +26,7 @@
 #       --model qwen2.5-coder-32b --api-key-file /tmp/opencode/vllm.key
 #   printf '%s' "$KEY" | scripts/set-provider.sh --provider openai --api-key-stdin
 #   scripts/set-provider.sh --provider ollama          # back to local
-#   scripts/set-provider.sh --provider gemini --model gemini-2.0-flash \
+#   scripts/set-provider.sh --provider gemini --model gemini-3.8-flash \
 #       --api-key-file key.txt --data-policy local-only   # refuse remote data
 #
 # Environment: NAMESPACE, CONFIGMAP, SECRET_NAME, SECRET_KEY, DEPLOYMENT,
@@ -116,7 +116,7 @@ default_model() {
   case "$1" in
     ollama)    echo "qwen2.5-coder:7b-instruct" ;;
     openai)    echo "gpt-4o-mini" ;;
-    gemini)    echo "gemini-2.0-flash" ;;
+    gemini)    echo "gemini-3.8-flash" ;;
     anthropic) echo "claude-sonnet-4-5" ;;
     custom)    echo "" ;;
   esac

@@ -3373,7 +3373,7 @@ function wire() {
     };
     const key = $("p-key").value.trim();
     if (key) payload.api_key = key;
-    setStatus($("provider-status"), "saving…");
+    setStatus($("provider-status"), "saving… (waiting for config refresh)");
     try {
       const res = await apiJson("/provider", {
         method: "POST", body: JSON.stringify(payload),

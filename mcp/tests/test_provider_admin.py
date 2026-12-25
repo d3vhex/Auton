@@ -148,7 +148,8 @@ def test_audit_failure_refuses_the_write(files, monkeypatch):
 # kubectl store
 # --------------------------------------------------------------------------- #
 
-def test_kubectl_store_patches_only_the_named_objects(monkeypatch, audit_dir):
+def test_kubectl_store_patches_only_the_named_objects(files, monkeypatch,
+                                                     audit_dir):
     import k8s_ops
 
     monkeypatch.setenv("AGENT_PROVIDER_STORE", "kubectl")
@@ -156,15 +157,32 @@ def test_kubectl_store_patches_only_the_named_objects(monkeypatch, audit_dir):
     calls: list[tuple] = []
 
     def fake_patch(resource, name, patch, patch_type="merge", namespace=""):
-        calls.append((resource, name, json.loads(patch), patch_type, namespace))
+        data = json.loads(patch)
+        calls.append((resource, name, data, patch_type, namespace))
+        # Simulate kubelet refreshing the projected files immediately.
+        if resource == "configmaps":
+            for key, value in data.get("data", {}).items():
+                (files / "config" / key).write_text(str(value) + "\n")
+        elif resource == "secrets":
+            if "stringData" in data:
+                (files / "secret" / "api-key").write_text(
+                    data["stringData"]["api-key"] + "\n")
+            elif data.get("data", {}).get("api-key", "keep") is None:
+                try:
+                    (files / "secret" / "api-key").unlink()
+                except FileNotFoundError:
+                    pass
         return {}
 
     monkeypatch.setattr(k8s_ops, "patch_object", fake_patch)
-    monkeypatch.setattr(llm, "_api_key", lambda: "")
 
-    provider_admin.apply({"provider": "gemini", "model": "gemini-2.0-flash",
-                          "api_key": "sk-gemini-987654"})
+    info = provider_admin.apply({"provider": "gemini",
+                                 "model": "gemini-3.8-flash",
+                                 "api_key": "sk-gemini-987654"})
 
+    assert info["provider"] == "gemini"
+    assert info["api_key_set"] is True
+    assert info["api_key_change"] == "set"
     assert calls[0][0] == "configmaps"
     assert calls[0][1] == "auton-model-config"
     assert calls[0][2]["data"]["provider"] == "gemini"
@@ -174,7 +192,8 @@ def test_kubectl_store_patches_only_the_named_objects(monkeypatch, audit_dir):
     assert calls[1][2]["stringData"]["api-key"] == "sk-gemini-987654"
 
 
-def test_kubectl_failure_is_reported_and_audited(monkeypatch, audit_dir):
+def test_kubectl_failure_is_reported_and_audited(files, monkeypatch,
+                                                 audit_dir):
     import k8s_api
     import k8s_ops
 
@@ -192,9 +211,39 @@ def test_kubectl_failure_is_reported_and_audited(monkeypatch, audit_dir):
     assert "Forbidden" in rows[-1]["result"]
 
 
+def test_projection_staleness_is_waited_for_and_reported(files, monkeypatch,
+                                                         audit_dir):
+    import k8s_ops
+
+    monkeypatch.setenv("AGENT_PROVIDER_STORE", "kubectl")
+    monkeypatch.setenv("AGENT_PROVIDER_SYNC_TIMEOUT", "0")
+
+    def fake_patch(resource, name, patch, patch_type="merge", namespace=""):
+        return {}  # write succeeds, but the mounted files stay stale
+
+    monkeypatch.setattr(k8s_ops, "patch_object", fake_patch)
+    monkeypatch.setattr(llm, "_api_key", lambda: "")
+
+    with pytest.raises(provider_admin.ProviderError,
+                       match="projected config did not refresh"):
+        provider_admin.apply({"max_tokens": 2048})
+
+
+def test_projection_matches_checks_config_and_key(files):
+    plan = provider_admin.validate({"provider": "gemini",
+                                    "api_key": "sk-test-match-1"})
+    assert provider_admin._projection_matches(plan) is False
+    for key, value in plan["config"].items():
+        (files / "config" / key).write_text(str(value) + "\n")
+    assert provider_admin._projection_matches(plan) is False  # key not yet
+    (files / "secret" / "api-key").write_text("sk-test-match-1\n")
+    assert provider_admin._projection_matches(plan) is True
+
+
 def test_describe_lists_editable_options(files):
     info = provider_admin.describe()
     assert info["editable"] is True
+    assert info["max_tokens"] == 1024
     assert info["store"] == "files"
     assert set(info["providers"]) == set(llm.PROVIDERS)
     assert info["defaults"]["ollama"]["model"] == llm.DEFAULT_MODELS["ollama"]
