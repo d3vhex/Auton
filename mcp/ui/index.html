@@ -4,54 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Auton — Self-healing Kubernetes platform</title>
+<title>Auton · Self-healing Kubernetes platform</title>
 <style>
 /* ==========================================================================
-   Auton console — design system
+   Auton console design system
    --------------------------------------------------------------------------
    Single file, no bundler, no CDN, no external assets.
    Three token tiers:
-     primitive  -- raw ramps, spacing, radii, motion
-     semantic   -- the role a colour plays (bg, surface, text, border, …)
-     component  -- how a component consumes the semantic tokens
-   Light theme overrides semantic layer only.
+     primitive  : raw ramps, spacing, radii, motion
+     semantic   : the role a colour plays (bg, surface, text, border, ...)
+     component  : how a component consumes the semantic tokens
+   The light theme overrides the semantic layer only.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* primitive: neutral ramp */
-  --n-950: #06080d;
-  --n-900: #0a0d13;
-  --n-870: #0e1219;
-  --n-850: #11161f;
-  --n-800: #141922;
-  --n-750: #1a2130;
-  --n-700: #222b3b;
-  --n-650: #2a3446;
-  --n-600: #334055;
-  --n-500: #45536c;
-  --n-400: #5f6e89;
-  --n-300: #8b98ad;
-  --n-250: #a4b0c2;
-  --n-200: #c2ccdb;
-  --n-100: #dde4ef;
-  --n-50:  #f3f6fb;
+  /* primitive: neutral ink ramp */
+  --n-950: #0b0e12;
+  --n-900: #11151b;
+  --n-870: #151a21;
+  --n-850: #1b212a;
+  --n-800: #242c37;
+  --n-750: #2c3644;
+  --n-700: #364151;
+  --n-650: #465366;
+  --n-600: #5b6a7f;
+  --n-500: #74839a;
+  --n-400: #8e99a8;
+  --n-300: #b3bdc9;
+  --n-200: #d5dce4;
+  --n-100: #edf0f4;
+  --n-50:  #f7f9fb;
 
-  /* primitive: accents */
-  --blue-400: #7cbcff;
-  --blue-500: #4da3ff;
-  --blue-600: #2b85e6;
-  --green-400: #5fe0a8;
-  --green-500: #3ecf8e;
-  --amber-400: #f6c667;
-  --amber-500: #f2b544;
-  --red-400: #ff8f8f;
-  --red-500: #ff6b6b;
-  --violet-400: #a99bff;
-  --violet-500: #8b7dff;
-  --teal-500: #3ec9c9;
-  --cyan-400: #5fdfff;
+  /* primitive: signal and status accents */
+  --lime-400: #d6fa6a;
+  --lime-500: #c6f04a;
+  --lime-600: #a9d32c;
+  --green-400: #62d99b;
+  --amber-400: #f3bd55;
+  --red-400: #ff8585;
+  --blue-400: #8ab4f8;
+  --teal-400: #6fcfc9;
 
   /* primitive: spacing (4px rhythm) */
   --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
@@ -59,249 +53,317 @@
   --s9: 48px; --s10: 64px;
 
   /* primitive: radii */
-  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
-  --r-full: 999px;
+  --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-item: 10px;
+  --r-lg: 12px; --r-xl: 16px; --r-2xl: 20px; --r-full: 999px;
 
-  /* primitive: type */
+  /* primitive: type scale */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-ui: 14px;
+  --fs-base: 15px;
+  --fs-md: 17px;
+  --fs-lg: 20px;
+  --fs-xl: 36px;
+  --fs-display: 32px;
+  --fs-display-sm: 22px;
+  --lh-tight: 1.2;
+  --lh-base: 1.55;
+
+  /* primitive: icons and controls */
+  --icon-size: 18px;
+  --icon-sm: 15px;
+  --icon-lg: 22px;
+  --control-h: 36px;
+  --topbar-h: 64px;
+  --sidebar-w: 248px;
+  --sidebar-drawer: 260px;
+  --border-thick: 2px;
+  --focus-w: 2px;
+  --focus-offset: 2px;
+  --track-h: 7px;
+  --meter-h: 6px;
+  --donut-size: 132px;
+  --modal-w: 640px;
+  --palette-w: 560px;
+  --measure: 68ch;
 
   /* primitive: motion */
   --dur-1: 100ms;
   --dur-2: 180ms;
-  --dur-3: 280ms;
+  --dur-3: 260ms;
+  --dur-pulse: 2400ms;
+  --dur-skeleton: 1400ms;
   --ease: cubic-bezier(.2, .7, .3, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
 
-  /* semantic: surfaces & text (dark default) */
+  /* semantic: surfaces and text (dark default) */
   --bg: var(--n-950);
-  --bg-grad: radial-gradient(1100px 550px at 80% -10%, #122438 0%, transparent 60%),
-             radial-gradient(800px 450px at 6% 0%, #151728 0%, transparent 55%);
-  --surface: var(--n-870);
-  --surface-2: var(--n-800);
-  --surface-3: var(--n-750);
-  --surface-4: var(--n-700);
-  --border: var(--n-700);
-  --border-strong: var(--n-600);
+  --surface: var(--n-900);
+  --surface-2: var(--n-870);
+  --surface-3: var(--n-850);
+  --surface-4: var(--n-800);
+  --border: #242c37;
+  --border-strong: var(--n-700);
   --text: var(--n-100);
   --text-dim: var(--n-300);
   --text-faint: var(--n-400);
-  --accent: var(--blue-500);
-  --accent-soft: rgba(77, 163, 255, .12);
-  --accent-fg: #05101a;
-  --ok: var(--green-500);
-  --ok-soft: rgba(62, 207, 142, .12);
-  --warn: var(--amber-500);
-  --warn-soft: rgba(242, 181, 68, .12);
-  --bad: var(--red-500);
-  --bad-soft: rgba(255, 107, 107, .12);
-  --info: var(--violet-500);
-  --info-soft: rgba(139, 125, 255, .14);
-  --teal: var(--teal-500);
-  --teal-soft: rgba(62, 201, 201, .12);
-  --focus: var(--blue-400);
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
-  --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, .65);
-  --shadow-3: 0 24px 60px -18px rgba(0, 0, 0, .78);
-  --scrim: rgba(4, 6, 11, .74);
+  --accent: var(--lime-500);
+  --accent-hover: var(--lime-400);
+  --accent-fg: #10150a;
+  --accent-soft: rgba(198, 240, 74, .13);
+  --accent-surface: #283221;
+  --accent-line: rgba(198, 240, 74, .38);
+  --ok: var(--green-400);
+  --ok-soft: rgba(98, 217, 155, .13);
+  --warn: var(--amber-400);
+  --warn-soft: rgba(243, 189, 85, .14);
+  --warn-bg: #2d271a;
+  --bad: var(--red-400);
+  --bad-soft: rgba(255, 133, 133, .14);
+  --info: var(--blue-400);
+  --info-soft: rgba(138, 180, 248, .14);
+  --teal: var(--teal-400);
+  --teal-soft: rgba(111, 207, 201, .14);
+  --focus: var(--lime-400);
+  --focus-soft: rgba(198, 240, 74, .22);
+  --scrim: rgba(5, 8, 11, .72);
+  --shadow-1: 0 1px 2px rgba(3, 6, 9, .35);
+  --shadow-2: 0 10px 28px -14px rgba(3, 6, 9, .65);
+  --shadow-3: 0 24px 56px -20px rgba(3, 6, 9, .8);
+  --log-bg: #0a0d11;
+  --log-text: #c8d2dc;
+  --log-tool: #9fc2ff;
+  --log-err: #ffadad;
+  --log-ok: #7fe3b4;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f7fc;
-  --bg-grad: radial-gradient(1100px 550px at 82% -12%, #dbe8ff 0%, transparent 62%),
-             radial-gradient(900px 500px at 4% 0%, #e6e4ff 0%, transparent 58%);
-  --surface: #ffffff;
-  --surface-2: #f7f9fd;
-  --surface-3: #eef2f9;
-  --surface-4: #e3e9f4;
-  --border: #dde4ef;
-  --border-strong: #c4cfe0;
-  --text: #101725;
-  --text-dim: #55637a;
-  --text-faint: #7b879b;
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, .10);
-  --accent-fg: #ffffff;
-  --ok: #0f9d58;
-  --ok-soft: rgba(15, 157, 88, .10);
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, .10);
-  --bad: #dc2626;
-  --bad-soft: rgba(220, 38, 38, .10);
-  --info: #6d28d9;
-  --info-soft: rgba(109, 40, 217, .10);
-  --teal: #0d9488;
-  --teal-soft: rgba(13, 148, 136, .10);
-  --focus: #1d4ed8;
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, .06);
-  --shadow-2: 0 10px 26px -12px rgba(16, 24, 40, .22);
-  --shadow-3: 0 28px 64px -20px rgba(16, 24, 40, .28);
-  --scrim: rgba(15, 23, 42, .42);
+  --bg: #ecefe7;
+  --surface: #fbfcf9;
+  --surface-2: #f3f6ef;
+  --surface-3: #e3e8dc;
+  --surface-4: #dbe1d3;
+  --border: #d5dccd;
+  --border-strong: #b6c2b0;
+  --text: #161a1f;
+  --text-dim: #3f4a56;
+  --text-faint: #52606d;
+  --accent: #4c6400;
+  --accent-hover: #3d5200;
+  --accent-fg: #f7f9f1;
+  --accent-soft: rgba(76, 100, 0, .11);
+  --accent-surface: #e8ebde;
+  --accent-line: rgba(76, 100, 0, .35);
+  --ok: #0a6a41;
+  --ok-soft: rgba(10, 106, 65, .12);
+  --warn: #855600;
+  --warn-soft: rgba(133, 86, 0, .12);
+  --warn-bg: #e0ddcb;
+  --bad: #b3261e;
+  --bad-soft: rgba(179, 35, 30, .11);
+  --info: #1f5fae;
+  --info-soft: rgba(31, 95, 174, .11);
+  --teal: #0b6b66;
+  --teal-soft: rgba(11, 107, 102, .11);
+  --focus: #3d5200;
+  --focus-soft: rgba(76, 100, 0, .2);
+  --scrim: rgba(18, 24, 18, .42);
+  --shadow-1: 0 1px 2px rgba(22, 30, 20, .08);
+  --shadow-2: 0 10px 26px -14px rgba(22, 30, 20, .22);
+  --shadow-3: 0 24px 54px -20px rgba(22, 30, 20, .28);
+  --log-bg: #0f151b;
+  --log-text: #cfd8e1;
+  --log-tool: #a7c8ff;
+  --log-err: #ffb0b0;
+  --log-ok: #86e6b9;
 }
 
-/* base */
+/* base -------------------------------------------------------------------- */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+html { background: var(--bg); }
 body {
   background: var(--bg);
-  background-image: var(--bg-grad);
-  background-attachment: fixed;
   color: var(--text);
-  font: 13.5px/1.55 var(--font);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   overflow: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
-h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.015em; line-height: var(--lh-tight); }
 p { margin: 0; }
-a { color: var(--accent); }
+a { color: var(--accent); text-underline-offset: 0.125rem; }
 code, pre, .mono { font-family: var(--mono); }
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: var(--focus-offset);
   border-radius: var(--r-xs);
 }
 ::selection { background: var(--accent-soft); color: var(--text); }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ic {
-  width: 18px; height: 18px; flex: 0 0 auto;
+  width: var(--icon-size); height: var(--icon-size); flex: 0 0 auto;
   fill: none; stroke: currentColor; stroke-width: 1.75;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.ic-sm { width: 15px; height: 15px; }
-.ic-lg { width: 22px; height: 22px; }
+.ic-sm { width: var(--icon-sm); height: var(--icon-sm); }
+.ic-lg { width: var(--icon-lg); height: var(--icon-lg); }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+.hidden { display: none !important; }
 
-/* app shell */
+/* app shell --------------------------------------------------------------- */
 .app {
   display: grid;
-  grid-template-columns: var(--sidebar-width, 252px) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
+  background: var(--bg);
 }
 .sidebar {
   display: flex; flex-direction: column; min-height: 0;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  background: var(--surface);
   border-right: 1px solid var(--border);
-  backdrop-filter: blur(8px);
   transition: transform var(--dur-3) var(--ease-out), width var(--dur-2) var(--ease);
 }
-.sidebar.collapsed { --sidebar-width: 68px; }
-.sidebar.open { transform: translateX(0); }
-
 .brand {
   display: flex; align-items: center; gap: var(--s3);
   padding: var(--s5) var(--s5) var(--s4);
 }
 .brand-mark {
-  display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: var(--r-md); color: var(--accent-fg);
-  background: linear-gradient(140deg, var(--blue-400), var(--accent) 55%, var(--violet-500));
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  border-radius: var(--r-item); color: var(--accent-fg);
+  background: var(--accent);
   box-shadow: var(--shadow-2);
 }
+.brand-mark .ic { width: 1.25rem; height: 1.25rem; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
-.brand-name { font-weight: 700; font-size: 14.5px; letter-spacing: -.02em; line-height: 1.2; }
+.brand-name { font-weight: 700; font-size: var(--fs-md); letter-spacing: -.02em; line-height: 1.2; }
 .brand-name span { color: var(--accent); }
-.brand-sub { font-size: 10.5px; color: var(--text-faint); letter-spacing: .06em; text-transform: uppercase; }
+.brand-sub {
+  font-size: var(--fs-xs); color: var(--text-faint);
+  letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
 .sidebar-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s2) var(--s3); }
 .nav-group-label {
   padding: var(--s4) var(--s3) var(--s2);
-  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--text-faint);
 }
 .nav-item {
   display: flex; align-items: center; gap: var(--s3);
-  width: 100%; margin-bottom: 2px; padding: 9px var(--s3);
+  width: 100%; min-height: 2.5rem; margin-bottom: 0.125rem; padding: 0.5625rem var(--s3);
   background: transparent; border: 0; border-radius: var(--r-md);
-  color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--text-dim); font: inherit; font-size: var(--fs-ui); font-weight: 500;
   text-align: left; cursor: pointer; position: relative;
   transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 .nav-item:hover { background: var(--surface-3); color: var(--text); }
 .nav-item[aria-selected="true"] {
-  background: var(--accent-soft); color: var(--text); font-weight: 600;
+  background: var(--accent-surface); color: var(--text); font-weight: 600;
 }
+.nav-item[aria-selected="true"] .ic { color: var(--accent); }
 .nav-item[aria-selected="true"]::before {
-  content: ""; position: absolute; left: -11px; top: 50%; transform: translateY(-50%);
-  width: 3px; height: 20px; border-radius: var(--r-full); background: var(--accent);
+  content: ""; position: absolute; left: calc(-1 * var(--s3)); top: 50%;
+  transform: translateY(-50%); width: 0.1875rem; height: 1.25rem;
+  border-radius: var(--r-full); background: var(--accent);
 }
 .nav-item .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-count {
-  min-width: 20px; padding: 1px 6px; border-radius: var(--r-full);
+  min-width: 1.375rem; padding: 1px 0.375rem; border-radius: var(--r-full);
   background: var(--surface-4); color: var(--text-dim);
-  font-size: 10.5px; font-weight: 600; text-align: center;
+  font-family: var(--mono); font-size: var(--fs-xs); font-weight: 600; text-align: center;
 }
 .nav-count:empty { display: none; }
 .nav-count.hot { background: var(--warn-soft); color: var(--warn); }
 .nav-count.crit { background: var(--bad-soft); color: var(--bad); }
-.sidebar-foot { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--border); }
-.kbd-hint { font-size: 11px; color: var(--text-faint); display: flex; align-items: center; gap: var(--s2); }
+.sidebar-foot {
+  padding: var(--s3) var(--s4) var(--s4);
+  border-top: 1px solid var(--border);
+}
+.kbd-hint {
+  font-size: var(--fs-sm); color: var(--text-faint);
+  display: flex; align-items: center; gap: var(--s2);
+}
 kbd {
-  font-family: var(--mono); font-size: 10px; padding: 2px 6px;
-  border: 1px solid var(--border-strong); border-bottom-width: 2px;
+  font-family: var(--mono); font-size: var(--fs-xs); padding: 0.125rem 0.375rem;
+  border: 1px solid var(--border-strong); border-bottom-width: var(--border-thick);
   border-radius: var(--r-xs); background: var(--surface-3); color: var(--text-dim);
 }
 
-/* topbar */
+/* topbar ------------------------------------------------------------------ */
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .topbar {
   display: flex; align-items: center; gap: var(--s3);
-  padding: var(--s3) var(--s6);
+  min-height: var(--topbar-h); padding: var(--s3) var(--s6);
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 75%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--bg);
   flex: 0 0 auto;
-  overflow: hidden;
 }
 .page-title { min-width: 0; flex: 0 1 auto; }
-.page-title h1 { font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.page-title p { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-title h1 {
+  font-size: var(--fs-display); line-height: 1.08; font-weight: 700;
+  letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.page-title p {
+  font-size: var(--fs-sm); color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .topbar-right {
   margin-left: auto; display: flex; align-items: center; gap: var(--s2);
   min-width: 0; flex: 0 0 auto;
 }
 .topbar-stats { display: flex; align-items: center; gap: var(--s2); flex-wrap: nowrap; }
-.topbar-stats .chip, #provider-chip { max-width: 200px; overflow: hidden; }
+.topbar-stats .chip, #provider-chip { max-width: 12.5rem; overflow: hidden; }
 .topbar-stats .chip b, #provider-chip b {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  display: inline-block; vertical-align: bottom; max-width: 130px;
+  display: inline-block; vertical-align: bottom; max-width: 8rem;
 }
 .icon-btn {
-  display: grid; place-items: center; width: 34px; height: 34px;
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
   border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--text-dim); cursor: pointer;
   transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
 }
 .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
 .menu-btn { display: none; }
+#token-btn { background: var(--surface-2); }
+#token-btn:hover { background: var(--surface-3); }
 
-/* chips & badges */
+/* chips and badges -------------------------------------------------------- */
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+  display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.1875rem 0.625rem;
   border: 1px solid var(--border); border-radius: var(--r-full);
   background: var(--surface-2); color: var(--text-dim);
-  font-size: 11px; white-space: nowrap; line-height: 1.7;
+  font-size: var(--fs-sm); white-space: nowrap; line-height: 1.65;
 }
 .chip b { color: var(--text); font-weight: 600; }
 .chip.good { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); }
 .chip.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); color: var(--warn); }
 .chip.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad); }
 .chip.info { border-color: color-mix(in srgb, var(--info) 45%, var(--border)); color: var(--info); }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
-.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
-.dot.bad { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
-.dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
-.dot.pulse { animation: pulse 2.4s var(--ease) infinite; }
+.dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
+.dot.ok { background: var(--ok); }
+.dot.bad { background: var(--bad); }
+.dot.warn { background: var(--warn); }
+.dot.pulse { animation: pulse var(--dur-pulse) var(--ease) infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+  display: inline-flex; align-items: center; gap: 0.3125rem; padding: 0.125rem 0.5625rem;
   border-radius: var(--r-full); border: 1px solid var(--border);
   background: var(--surface-3); color: var(--text-dim);
-  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-  white-space: nowrap;
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  white-space: nowrap; line-height: 1.55;
 }
 .badge.resolved, .badge.done, .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
 .badge.needs_human, .badge.pending, .badge.awaiting_approval, .badge.skipped { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
@@ -311,12 +373,12 @@ kbd {
 .badge.diagnosing, .badge.planning, .badge.policy_check { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .badge.suppressed, .badge.cancelled, .badge.expired, .badge.rejected, .badge.approved { color: var(--text-dim); }
 
-/* buttons */
+/* buttons ----------------------------------------------------------------- */
 button {
-  font: inherit; color: var(--text); cursor: pointer;
+  font: inherit; font-size: var(--fs-ui); line-height: 1.2; color: var(--text); cursor: pointer;
   background: var(--surface-3); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: 7px 13px;
-  display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+  border-radius: var(--r-md); padding: 0.5rem 0.875rem; min-height: var(--control-h);
+  display: inline-flex; align-items: center; gap: 0.5rem; justify-content: center;
   white-space: nowrap; flex: 0 0 auto;
   transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease),
     color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
@@ -326,269 +388,370 @@ button:active:not(:disabled) { transform: translateY(1px); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary {
   background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600;
-  box-shadow: 0 4px 14px -6px var(--accent);
 }
-button.primary:hover:not(:disabled) { background: var(--blue-400); border-color: var(--blue-400); }
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-fg);
+}
 button.danger { color: var(--bad); }
-button.danger:hover:not(:disabled) { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+button.danger:hover:not(:disabled) {
+  background: var(--surface-4); border-color: var(--bad); color: var(--bad);
+}
 button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
-button.ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
-button.sm { padding: 4px 9px; font-size: 12px; border-radius: var(--r-sm); }
-button.xs { padding: 2px 7px; font-size: 11px; border-radius: var(--r-xs); }
+button.ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--text); border-color: transparent; }
+button.sm { padding: 0.25rem 0.625rem; min-height: 1.75rem; font-size: var(--fs-sm); border-radius: var(--r-sm); }
+button.xs { padding: 0.125rem 0.5rem; min-height: 1.5rem; font-size: var(--fs-xs); border-radius: var(--r-xs); }
 
-/* forms */
-textarea, input, select {
-  width: 100%; font: inherit; color: var(--text);
+/* forms and custom select ------------------------------------------------- */
+textarea, input {
+  width: 100%; font: inherit; font-size: var(--fs-ui); color: var(--text);
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: 8px 11px;
+  border-radius: var(--r-md); padding: 0.5rem 0.75rem; min-height: var(--control-h);
   transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
-textarea:focus, input:focus, select:focus {
-  outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+textarea::placeholder, input::placeholder { color: var(--text-faint); opacity: 1; }
+textarea:focus, input:focus {
+  outline: none; border-color: var(--focus);
+  box-shadow: 0 0 0 0.1875rem var(--focus-soft);
 }
-textarea { min-height: 96px; resize: vertical; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
-select {
-  appearance: none; padding-right: 30px; cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-faint) 50%),
-                    linear-gradient(135deg, var(--text-faint) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px;
-  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+textarea:focus-visible, input:focus-visible {
+  outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset);
 }
-input[type=number] { width: 120px; }
-input[type=checkbox] { width: auto; accent-color: var(--accent); }
-label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-dim); flex: 1; min-width: 150px; }
-label > span.lbl { font-weight: 600; letter-spacing: .02em; }
-.hint { font-size: 11px; color: var(--text-faint); }
+textarea {
+  min-height: 6.25rem; resize: vertical; font-family: var(--mono);
+  font-size: var(--fs-ui); line-height: 1.6;
+}
+input[type=number] { width: 7.5rem; }
+input[type=checkbox] { width: auto; min-height: 0; height: 1.125rem; accent-color: var(--accent); }
+label, .field {
+  display: flex; flex-direction: column; gap: 0.3125rem; font-size: var(--fs-sm);
+  color: var(--text-dim); flex: 1; min-width: 9.375rem;
+}
+label > span.lbl, .field > .lbl { font-weight: 600; letter-spacing: .01em; }
+.check-row {
+  flex-direction: row; align-items: center; gap: var(--s2); min-width: 0; flex: 0 0 auto;
+  font-size: var(--fs-ui); color: var(--text-dim);
+}
+.hint { font-size: var(--fs-xs); color: var(--text-faint); }
 
-/* layout helpers */
-main { flex: 1; min-height: 0; overflow: auto; padding: var(--s6) var(--s6) var(--s10); }
-.pane { display: none; animation: fade var(--dur-2) var(--ease-out); }
-.pane.active { display: block; }
-@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.stack { display: flex; flex-direction: column; gap: var(--s4); }
+.combo { position: relative; min-width: 0; }
+.field > .combo { width: 100%; }
+.row > .combo { flex: 0 1 auto; min-width: 10rem; }
+.combo-trigger {
+  width: 100%; justify-content: space-between; gap: var(--s2);
+  padding: 0 var(--s3); min-height: var(--control-h);
+  background: var(--surface-2); border-color: var(--border);
+  font-size: var(--fs-ui); font-weight: 400; color: var(--text); text-align: left;
+}
+.combo-trigger:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.combo.open .combo-trigger, .combo-trigger[aria-expanded="true"] {
+  border-color: var(--focus); box-shadow: 0 0 0 0.1875rem var(--focus-soft);
+}
+.combo-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-chev {
+  color: var(--text-faint); transform: rotate(90deg);
+  transition: transform var(--dur-2) var(--ease), color var(--dur-1) var(--ease);
+}
+.combo.open .combo-chev { transform: rotate(270deg); color: var(--text-dim); }
+.combo-list {
+  position: absolute; z-index: 40; top: calc(100% + 0.375rem); left: 0;
+  width: max-content; min-width: 100%; max-width: min(18rem, 78vw);
+  max-height: 17.5rem; overflow: auto; margin: 0; padding: var(--s1);
+  list-style: none; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.combo-list[hidden] { display: none; }
+.combo-opt {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 0.5rem 0.625rem; min-height: 2.125rem; border-radius: var(--r-sm);
+  font-size: var(--fs-ui); color: var(--text-dim); line-height: 1.35;
+  cursor: pointer; white-space: normal;
+}
+.combo-opt:hover, .combo-opt.active { background: var(--surface-3); color: var(--text); }
+.combo-opt[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.combo-opt[aria-selected="true"]::after {
+  content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%;
+  background: var(--accent); margin-left: auto; flex: 0 0 auto;
+}
+
+/* layout helpers ---------------------------------------------------------- */
+main { flex: 1; min-height: 0; overflow: auto; padding: var(--s5) var(--s6) var(--s10); }
+.pane { display: none; max-width: 93.75rem; margin: 0 auto; }
+.pane.active { display: block; animation: fade var(--dur-2) var(--ease-out); }
+@keyframes fade { from { opacity: 0; transform: translateY(0.25rem); } to { opacity: 1; transform: none; } }
+.stack { display: flex; flex-direction: column; gap: var(--s5); }
 .grid { display: grid; gap: var(--s4); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
 .row.tight { gap: var(--s2); }
 .spacer { flex: 1; }
-.status { color: var(--text-dim); font-size: 12px; }
+.status { color: var(--text-dim); font-size: var(--fs-sm); }
 .status.err { color: var(--bad); }
-.meta { color: var(--text-faint); font-size: 12px; }
+.meta { color: var(--text-faint); font-size: var(--fs-sm); max-width: var(--measure); }
 .section-title {
   display: flex; align-items: center; gap: var(--s2);
-  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
   color: var(--text-faint);
 }
 .section-title .ic { color: var(--text-faint); }
 
-/* cards */
+/* cards ------------------------------------------------------------------- */
 .card {
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r-lg); padding: var(--s5);
+  border-radius: var(--r-xl); padding: var(--s5);
   display: flex; flex-direction: column; gap: var(--s4);
   box-shadow: var(--shadow-1);
 }
-.card-head { display: flex; align-items: center; gap: var(--s3); }
-.card-head h3 { font-size: 13.5px; }
+.card-head { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.card-head > .ic { color: var(--text-faint); }
+.card-head h3 { font-size: var(--fs-md); font-weight: 600; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; }
 .card-head .spacer { flex: 1; }
-.card-sub { font-size: 12px; color: var(--text-dim); margin: 0; }
+.card-sub { font-size: var(--fs-ui); color: var(--text-dim); margin: 0; line-height: 1.6; max-width: var(--measure); }
+.card-sub code, .meta code, .modal-card code {
+  font-family: var(--mono); font-size: var(--fs-sm);
+  background: var(--surface-3); color: var(--text);
+  padding: 1px 0.3125rem; border-radius: var(--r-xs);
+}
 .box {
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: var(--s3) var(--s4);
-  min-height: 160px; max-height: 56vh; overflow: auto;
+  border-radius: var(--r-lg); padding: var(--s3) var(--s4);
+  min-height: 10rem; max-height: 56vh; overflow: auto;
 }
-.box pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; }
-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; }
+.box pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: var(--fs-sm); line-height: 1.65; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: var(--fs-sm); line-height: 1.65; }
+.box.flush { min-height: 0; }
+.box.tall { min-height: 0; max-height: 70vh; }
+.spark-box {
+  min-height: 0; max-height: 7.5rem; padding: var(--s4);
+  display: flex; align-items: center; justify-content: center;
+}
+details { margin-top: var(--s2); }
+summary { cursor: pointer; color: var(--text-dim); font-size: var(--fs-ui); padding: var(--s2) 0; }
+summary:hover { color: var(--text); }
 
-/* stat tiles */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s4); }
+/* stat tiles -------------------------------------------------------------- */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+.tiles > .empty { grid-column: 1 / -1; }
+.tiles > .tile:nth-child(1), .tiles > .tile:nth-child(4) { grid-column: span 2; }
 .tile {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; min-width: 0;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r-lg); padding: var(--s4) var(--s5);
-  display: flex; flex-direction: column; gap: 6px;
+  border-radius: var(--r-lg); padding: var(--s4);
+  display: flex; flex-direction: column; gap: var(--s2);
   box-shadow: var(--shadow-1);
 }
-.tile-label {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 10px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--text-faint);
+.tile-accent-bar {
+  position: absolute; top: var(--s4); right: var(--s4);
+  width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--text-faint);
 }
-.tile-value { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-.tile-value.sm { font-size: 16px; }
-.tile-foot { font-size: 11px; color: var(--text-dim); }
-.tile.accent .tile-value { color: var(--accent); }
-.tile.ok .tile-value { color: var(--ok); }
-.tile.warn .tile-value { color: var(--warn); }
-.tile.bad .tile-value { color: var(--bad); }
-.tile-accent-bar { position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
+.tile.accent .tile-accent-bar { background: var(--accent); }
 .tile.ok .tile-accent-bar { background: var(--ok); }
 .tile.warn .tile-accent-bar { background: var(--warn); }
 .tile.bad .tile-accent-bar { background: var(--bad); }
+.tile-label {
+  display: flex; align-items: center; gap: 0.375rem; padding-right: var(--s4);
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+.tile-label .ic { color: var(--text-faint); }
+.tile-value {
+  font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.03em;
+  line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tile-value.sm { font-size: var(--fs-lg); line-height: 1.2; letter-spacing: -.01em; }
+.tile-foot { font-size: var(--fs-sm); color: var(--text-dim); overflow-wrap: anywhere; }
 
-/* bars & charts */
-.bars { display: flex; flex-direction: column; gap: 9px; }
-.bar-row { display: grid; grid-template-columns: 120px 1fr 50px; align-items: center; gap: var(--s3); font-size: 12px; }
+/* bars and charts --------------------------------------------------------- */
+.bars { display: flex; flex-direction: column; gap: var(--s3); }
+.bars > .item-meta { margin-top: var(--s1); }
+.bar-row {
+  display: grid; grid-template-columns: 7.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center; gap: var(--s3); font-size: var(--fs-sm);
+}
 .bar-name { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar-track { height: 7px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
-.bar-fill { height: 100%; border-radius: var(--r-full); background: var(--accent); transition: width var(--dur-3) var(--ease-out); }
-.bar-val { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+.bar-track { height: var(--track-h); border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: var(--r-full); background: var(--accent); transition: width var(--dur-3) var(--ease-out); }
+.bar-val { text-align: right; font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .donut-wrap { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; }
-.donut { width: 132px; height: 132px; flex: 0 0 auto; }
+.donut { width: var(--donut-size); height: var(--donut-size); flex: 0 0 auto; }
 .donut circle { fill: none; stroke-width: 14; transform: rotate(-90deg); transform-origin: 50% 50%; }
 .donut-track { stroke: var(--surface-3); }
-.legend { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.legend { display: flex; flex-direction: column; gap: var(--s2); font-size: var(--fs-sm); }
 .legend-row { display: flex; align-items: center; gap: var(--s2); color: var(--text-dim); }
-.legend-row b { color: var(--text); font-family: var(--mono); font-weight: 600; }
-.swatch { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+.legend-row b { color: var(--text); font-family: var(--mono); font-weight: 600; margin-left: auto; }
+.swatch { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; flex: 0 0 auto; }
 
-/* lists */
+/* lists ------------------------------------------------------------------- */
 .list { display: flex; flex-direction: column; gap: var(--s3); }
 .item {
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  border: 1px solid var(--border); border-radius: var(--r-item);
   background: var(--surface-2); padding: var(--s3) var(--s4);
-  display: flex; flex-direction: column; gap: 7px;
+  display: flex; flex-direction: column; gap: var(--s2);
   transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
 }
+.item .item { background: var(--surface); }
+.item > button.ghost { align-self: flex-start; }
 .item.clickable { cursor: pointer; }
-.item.clickable:hover { border-color: var(--accent); background: var(--surface-3); }
-.item-top { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
-.item-title { font-weight: 600; flex: 1; min-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-id { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
-.item-meta { font-size: 11px; color: var(--text-faint); display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
-.item-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.item.clickable:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.item-top { display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap; }
+.item-title {
+  font-weight: 600; flex: 1 1 11rem; min-width: 0; line-height: 1.4;
+  color: var(--text); overflow-wrap: anywhere;
+}
+.item-id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text-faint); overflow-wrap: anywhere; }
+.item-meta {
+  font-size: var(--fs-sm); color: var(--text-faint);
+  display: flex; gap: var(--s1) var(--s3); flex-wrap: wrap; align-items: center;
+}
+.item-meta > span { display: inline-flex; align-items: center; gap: var(--s1); }
 
-/* incident timeline */
+/* incident timeline ------------------------------------------------------- */
 .track { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding: var(--s2) 0 var(--s3); }
-.track-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 70px; }
+.track-node { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; flex: 0 0 auto; min-width: 4.75rem; }
 .track-dot {
-  width: 13px; height: 13px; border-radius: 50%;
-  border: 2px solid var(--border-strong); background: var(--surface);
+  width: 0.75rem; height: 0.75rem; border-radius: 50%;
+  border: var(--border-thick) solid var(--border-strong); background: var(--surface);
 }
 .track-node.done .track-dot { border-color: var(--accent); background: var(--accent); }
 .track-node.current .track-dot {
   border-color: var(--accent); background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  box-shadow: 0 0 0 0.25rem var(--accent-soft);
 }
 .track-node.ok .track-dot { border-color: var(--ok); background: var(--ok); }
 .track-node.bad .track-dot { border-color: var(--bad); background: var(--bad); }
 .track-node.warn .track-dot { border-color: var(--warn); background: var(--warn); }
-.track-label { font-size: 9px; letter-spacing: .05em; color: var(--text-faint); text-align: center; text-transform: uppercase; white-space: nowrap; }
+.track-label {
+  font-size: var(--fs-xs); letter-spacing: .05em; color: var(--text-faint);
+  text-align: center; text-transform: uppercase; white-space: nowrap;
+}
 .track-node.current .track-label, .track-node.done .track-label { color: var(--text-dim); }
-.track-line { flex: 1 1 14px; height: 2px; background: var(--border); margin-top: 6px; min-width: 12px; }
+.track-line { flex: 1 1 0.875rem; height: var(--border-thick); background: var(--border); margin-top: 0.375rem; min-width: 0.75rem; }
 .track-line.done { background: var(--accent); }
 
-/* key/value grid */
-.kv { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 7px var(--s4); font-size: 12.5px; }
-.kv dt { color: var(--text-faint); }
+/* key/value grid ---------------------------------------------------------- */
+.kv { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: var(--s2) var(--s4); font-size: var(--fs-ui); }
+.kv dt { color: var(--text-faint); font-size: var(--fs-sm); }
 .kv dd { margin: 0; word-break: break-word; }
-.meter { height: 6px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
+.meter { height: var(--meter-h); border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
 .meter > i { display: block; height: 100%; background: var(--accent); border-radius: var(--r-full); }
 .meter.good > i { background: var(--ok); }
 .meter.warn > i { background: var(--warn); }
 .meter.bad > i { background: var(--bad); }
 
-/* tables */
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-th { color: var(--text-faint); font-weight: 600; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface-2); z-index: 1; }
+/* tables ------------------------------------------------------------------ */
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
+th, td { text-align: left; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--border); vertical-align: top; }
+th {
+  color: var(--text-faint); font-weight: 700; font-size: var(--fs-xs);
+  letter-spacing: .06em; text-transform: uppercase;
+  position: sticky; top: 0; background: var(--surface-2); z-index: 1;
+}
 tbody tr:hover { background: var(--surface-3); }
-td.mono { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
-td.num { font-family: var(--mono); text-align: right; }
+td.mono { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-dim); }
+td.num { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 
-/* chat */
+/* chat -------------------------------------------------------------------- */
 .composer { position: relative; }
-.composer textarea { min-height: 100px; padding-bottom: 42px; }
+.composer textarea { min-height: 7.25rem; padding-bottom: 3rem; font-family: var(--mono); }
 .composer-foot {
   position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3);
-  display: flex; align-items: center; gap: var(--s2);
+  display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap;
 }
-.chat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); }
+.chat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .answer {
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: var(--s4);
-  font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+  border-radius: var(--r-lg); padding: var(--s4); min-height: 10rem;
+  font-size: var(--fs-base); line-height: 1.65; white-space: pre-wrap; word-break: break-word;
 }
 .logbox {
-  background: var(--n-950); border: 1px solid var(--border); border-radius: var(--r-md);
-  padding: var(--s3) var(--s4); max-height: 420px; overflow: auto;
-  font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--n-250);
+  background: var(--log-bg); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: var(--s3) var(--s4); min-height: 5.25rem; max-height: 26.25rem; overflow: auto;
+  font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.65; color: var(--log-text);
 }
-[data-theme="light"] .logbox { background: #0e1522; color: #c3cee0; }
 .logbox .ln { display: block; white-space: pre-wrap; word-break: break-word; }
-.logbox .ln.tool { color: var(--blue-400); }
-.logbox .ln.err { color: var(--red-400); }
-.logbox .ln.ok { color: var(--green-400); }
-.steps { display: flex; flex-direction: column; gap: 6px; }
+.logbox .ln.tool { color: var(--log-tool); }
+.logbox .ln.err { color: var(--log-err); }
+.logbox .ln.ok { color: var(--log-ok); }
+.steps { display: flex; flex-direction: column; gap: var(--s2); }
 .step {
   display: flex; align-items: flex-start; gap: var(--s3);
-  padding: 7px var(--s3); border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3); border-radius: var(--r-md);
   background: var(--surface-2); border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
-.step .ic { color: var(--accent); margin-top: 1px; }
+.step .ic { color: var(--accent); margin-top: 0.125rem; }
 .step-body { flex: 1; min-width: 0; }
-.step-name { font-family: var(--mono); font-weight: 600; font-size: 11.5px; }
-.step-text { color: var(--text-dim); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; }
+.step-name { font-family: var(--mono); font-weight: 600; font-size: var(--fs-sm); }
+.step-text { color: var(--text-dim); font-size: var(--fs-sm); white-space: pre-wrap; word-break: break-word; }
 
-/* auth banner */
+/* auth banner ------------------------------------------------------------- */
 .banner {
-  display: flex; gap: var(--s3); align-items: center; padding: 10px var(--s6);
-  background: var(--warn-soft); border-bottom: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
-  color: var(--warn); font-size: 12.5px;
+  display: flex; gap: var(--s3); align-items: center; padding: var(--s2) var(--s6);
+  background: var(--warn-bg); border-bottom: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+  color: var(--warn); font-size: var(--fs-sm);
 }
 .banner b { color: var(--text); }
 .banner .ic { flex: 0 0 auto; }
 .banner .spacer { flex: 1; }
-.banner button { background: transparent; border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
+.banner button {
+  background: transparent; border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn);
+}
+.banner button:hover:not(:disabled) {
+  background: var(--surface-4); border-color: var(--warn); color: var(--warn);
+}
 
-/* modal */
+/* modal ------------------------------------------------------------------- */
 .modal {
   position: fixed; inset: 0; background: var(--scrim);
   display: flex; align-items: center; justify-content: center; padding: var(--s6);
-  z-index: 60; backdrop-filter: blur(3px);
+  z-index: 60;
   animation: fade var(--dur-2) var(--ease-out);
 }
 .modal-card {
   background: var(--surface); border: 1px solid var(--border-strong);
-  border-radius: var(--r-xl); padding: var(--s6); width: min(640px, 100%);
-  max-height: 90vh; overflow: auto; display: flex; flex-direction: column; gap: var(--s4);
+  border-radius: var(--r-2xl); padding: var(--s6);
+  width: min(var(--modal-w), 100%); max-height: 90vh; overflow: auto;
+  display: flex; flex-direction: column; gap: var(--s4);
   box-shadow: var(--shadow-3);
 }
-.modal-card h2 { font-size: 16.5px; }
+.modal-card h2 { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.02em; }
 .modal-card h3 {
-  font-size: 10.5px; color: var(--text-faint); font-weight: 700;
-  text-transform: uppercase; letter-spacing: .07em; margin-top: var(--s2);
+  font-size: var(--fs-xs); color: var(--text-faint); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em; margin-top: var(--s2);
 }
-.modal-card p { font-size: 12.5px; color: var(--text-dim); }
-.modal-card code { font-size: 12px; background: var(--surface-3); padding: 1px 5px; border-radius: var(--r-xs); }
+.modal-card p { font-size: var(--fs-ui); color: var(--text-dim); line-height: 1.6; max-width: var(--measure); }
 .cmd { display: flex; gap: var(--s2); align-items: stretch; }
 .cmd pre {
-  flex: 1; background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: var(--r-md); padding: 9px 11px; overflow: auto; font-size: 11.5px;
+  flex: 1; margin: 0; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 0.5625rem 0.6875rem; overflow: auto; font-size: var(--fs-sm);
 }
 .keyrow { display: flex; gap: var(--s2); align-items: flex-end; }
 .keyrow label { flex: 1; }
 
-/* command palette */
-.palette-card { width: min(560px, 100%); padding: var(--s3); gap: var(--s2); }
+/* command palette --------------------------------------------------------- */
+.palette-card { width: min(var(--palette-w), 100%); padding: var(--s3); gap: var(--s2); }
 .palette-input {
   display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--border);
 }
-.palette-input input { border: 0; background: transparent; font-size: 14.5px; padding: 6px 0; }
-.palette-input input:focus { box-shadow: none; }
-.palette-list { max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
-.palette-item {
-  display: flex; align-items: center; gap: var(--s3); width: 100%;
-  padding: 9px var(--s3); border: 0; border-radius: var(--r-md);
-  background: transparent; color: var(--text-dim); text-align: left; font-size: 13px;
+.palette-input input {
+  border: 0; background: transparent; font-size: var(--fs-md);
+  padding: 0.375rem 0; min-height: 0; box-shadow: none;
 }
-.palette-item:hover, .palette-item.sel { background: var(--accent-soft); color: var(--text); }
+.palette-input input:focus { box-shadow: none; }
+.palette-list { max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 0.125rem; }
+.palette-item {
+  display: flex; align-items: center; justify-content: flex-start; gap: var(--s3);
+  width: 100%; padding: 0.5625rem var(--s3); min-height: 2.5rem; border: 0;
+  border-radius: var(--r-md); background: transparent; color: var(--text-dim);
+  text-align: left; font-size: var(--fs-ui);
+}
+.palette-item:hover, .palette-item.sel { background: var(--accent-surface); color: var(--text); }
 .palette-item .spacer { flex: 1; }
-.palette-empty { padding: var(--s5); text-align: center; color: var(--text-faint); font-size: 13px; }
+.palette-empty { padding: var(--s5); text-align: center; color: var(--text-faint); font-size: var(--fs-ui); }
 
-/* toasts */
+/* toasts ------------------------------------------------------------------ */
 .toasts {
   position: fixed; right: var(--s5); bottom: var(--s5); z-index: 70;
   display: flex; flex-direction: column; gap: var(--s2); align-items: flex-end;
@@ -597,77 +760,75 @@ td.num { font-family: var(--mono); text-align: right; }
 .toast {
   display: flex; align-items: center; gap: var(--s2);
   background: var(--surface-3); border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--accent); border-radius: var(--r-md);
-  padding: 10px 14px; max-width: 420px; font-size: 13px;
+  border-radius: var(--r-lg); padding: var(--s3) var(--s4);
+  max-width: 26.25rem; font-size: var(--fs-ui); color: var(--text);
   box-shadow: var(--shadow-2); pointer-events: auto;
   animation: toast-in var(--dur-3) var(--ease-out);
 }
-.toast.bad { border-left-color: var(--bad); }
-.toast.good { border-left-color: var(--ok); }
-.toast.warn { border-left-color: var(--warn); }
-.toast .ic { color: var(--accent); }
+.toast .ic { color: var(--accent); flex: 0 0 auto; }
 .toast.bad .ic { color: var(--bad); }
 .toast.good .ic { color: var(--ok); }
 .toast.warn .ic { color: var(--warn); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 
-/* skeletons & empty */
+/* skeletons and empty states ---------------------------------------------- */
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
-  background-size: 400% 100%; animation: shimmer 1.5s ease-in-out infinite;
-  border-radius: var(--r-sm); height: 13px;
+  background: var(--surface-3); border-radius: var(--r-sm); height: var(--s3);
+  animation: pulse var(--dur-skeleton) var(--ease) infinite;
 }
-@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 .empty {
   display: flex; flex-direction: column; align-items: center; gap: var(--s3);
-  padding: var(--s8) var(--s5); text-align: center;
+  padding: var(--s7) var(--s5); text-align: center;
   border: 1px dashed var(--border-strong); border-radius: var(--r-lg);
-  color: var(--text-faint); font-size: 13px;
+  color: var(--text-faint); font-size: var(--fs-ui);
 }
-.empty .ic { width: 30px; height: 30px; color: var(--text-faint); opacity: .7; }
+.empty .ic { width: 1.75rem; height: 1.75rem; color: var(--text-faint); opacity: .8; }
 .empty b { color: var(--text-dim); font-weight: 600; }
-.hidden { display: none !important; }
 
-/* patch preview */
+/* patch preview and diff -------------------------------------------------- */
 .patch-preview {
   margin-top: var(--s4); padding: var(--s3);
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
   background: var(--surface);
 }
-.patch-preview .box { margin-bottom: var(--s3); max-height: 220px; font-size: 11px; }
+.patch-preview .box { margin-bottom: var(--s3); max-height: 13.75rem; font-size: var(--fs-xs); }
 .patch-preview .section-title { margin-bottom: var(--s2); }
-
-/* diff view */
-.diff { font-family: var(--mono); font-size: 11px; line-height: 1.6; }
+.diff { font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.6; }
 .diff .add { color: var(--ok); background: var(--ok-soft); }
 .diff .del { color: var(--bad); background: var(--bad-soft); }
 .diff .ctx { color: var(--text-dim); }
 
-/* sparkline */
-.sparkline { display: block; width: 100%; height: 40px; }
+/* sparkline --------------------------------------------------------------- */
+.sparkline { display: block; width: 100%; height: 5rem; }
 .sparkline line, .sparkline path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* approvals diff */
+/* approvals diff ---------------------------------------------------------- */
 .approval-diff { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
 .approval-diff > div { min-width: 0; }
-.approval-diff h4 { font-size: 11px; font-weight: 600; color: var(--text-faint); margin-bottom: var(--s2); text-transform: uppercase; letter-spacing: .05em; }
-.approval-diff .box { min-height: 200px; max-height: 400px; }
+.approval-diff h4 {
+  font-size: var(--fs-xs); font-weight: 600; color: var(--text-faint);
+  margin-bottom: var(--s2); text-transform: uppercase; letter-spacing: .05em;
+}
+.approval-diff .box { min-height: 12.5rem; max-height: 25rem; }
 
-/* responsive */
+/* responsive -------------------------------------------------------------- */
 @media (max-width: 1360px) {
   #provider-chip { display: none; }
+}
+@media (max-width: 1100px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles > .tile:nth-child(1), .tiles > .tile:nth-child(4) { grid-column: span 1; }
 }
 @media (max-width: 1160px) {
   .topbar-stats { display: none; }
 }
 @media (max-width: 1220px) {
-  .app { grid-template-columns: 68px minmax(0, 1fr); }
-  .sidebar { align-items: stretch; --sidebar-width: 68px; }
+  .app { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .brand { justify-content: center; padding: var(--s5) 0 var(--s4); }
   .brand-text, .nav-label, .nav-group-label, .kbd-hint, .nav-count { display: none; }
-  .nav-item { justify-content: center; padding: 11px 0; }
-  .nav-item[aria-selected="true"]::before { left: -8px; }
-  .sidebar-scroll { padding: var(--s2) 10px; }
+  .nav-item { justify-content: center; padding: 0.6875rem 0; }
+  .nav-item[aria-selected="true"]::before { left: calc(-1 * var(--s2)); }
+  .sidebar-scroll { padding: var(--s2); }
   .sidebar-foot { display: none; }
 }
 @media (max-width: 900px) {
@@ -677,35 +838,63 @@ td.num { font-family: var(--mono); text-align: right; }
   .page-title p { display: none; }
   .approval-diff { grid-template-columns: 1fr; }
 }
+@media (max-width: 520px) {
+  .tiles { grid-template-columns: 1fr; }
+}
 @media (max-width: 700px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
-    position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 55;
+    position: fixed; inset: 0 auto 0 0; width: var(--sidebar-drawer); z-index: 55;
     transform: translateX(-100%); transition: transform var(--dur-3) var(--ease-out);
     box-shadow: var(--shadow-3); background: var(--surface);
   }
   .sidebar.open { transform: none; }
+  .brand { justify-content: flex-start; padding: var(--s5) var(--s5) var(--s4); }
   .brand-text, .nav-label, .nav-group-label, .nav-count { display: revert; }
-  .nav-item { justify-content: flex-start; padding: 10px var(--s3); }
+  .nav-item { justify-content: flex-start; padding: 0.625rem var(--s3); }
+  .nav-item[aria-selected="true"]::before { left: calc(-1 * var(--s3)); }
+  .sidebar-scroll { padding: var(--s2) var(--s3); }
+  .sidebar-foot { display: block; }
   .menu-btn { display: grid; }
   .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 54; }
-  .tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   #token-chip { display: none; }
-  .kv { grid-template-columns: 1fr; gap: 2px var(--s3); }
-  .kv dd { margin-bottom: 6px; }
+  .kv { grid-template-columns: 1fr; gap: 0.125rem var(--s3); }
+  .kv dd { margin-bottom: 0.375rem; }
   .bar-row { grid-template-columns: 1fr 1fr; gap: var(--s2); }
   .bar-name { grid-column: span 2; }
+  .row > .combo { flex: 1 1 100%; }
+  .card { padding: var(--s4); }
+  .banner { padding: var(--s2) var(--s4); flex-wrap: wrap; }
+  .topbar { padding: var(--s2) var(--s4); }
+  .modal { padding: var(--s4); }
 }
 @media (max-width: 540px) {
   #token-btn .btn-label { display: none; }
-  #token-btn { padding: 7px 9px; }
+  #token-btn { padding: 0.5rem 0.625rem; }
+  .composer-foot { position: static; padding-top: var(--s2); }
+  .composer textarea { padding-bottom: var(--s3); }
+  .modal-card { padding: var(--s5); }
+  .keyrow { flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+  .topbar { gap: var(--s2); padding: var(--s2) var(--s3); }
+  .topbar-right { gap: 0.375rem; flex: 0 1 auto; }
+  #health-chip { padding: 0.1875rem 0.5rem; min-width: 0; }
+  #health-chip b { max-width: 5.25rem; overflow: hidden; text-overflow: ellipsis; }
+  main { padding: var(--s4) var(--s3) var(--s8); }
+  .brand { padding: var(--s4) var(--s4) var(--s3); }
+}
+@media (max-width: 700px) {
+  .page-title h1 { font-size: var(--fs-display-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important; scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
+
 </style>
 </head>
 <body>
@@ -806,7 +995,7 @@ td.num { font-family: var(--mono); text-align: right; }
       <div class="topbar-right">
         <div class="topbar-stats" id="topbar-stats"></div>
         <span class="chip" id="health-chip"><span id="health-dot" class="dot"></span><b id="health-text">checking…</b></span>
-        <span class="chip" id="provider-chip"><b id="provider-name">—</b> · <b id="model-name">—</b></span>
+        <span class="chip" id="provider-chip"><b id="provider-name">-</b> · <b id="model-name">-</b></span>
         <button class="icon-btn" id="theme-toggle" aria-label="Switch to light theme" title="Switch theme">
           <svg class="ic" aria-hidden="true"><use href="#i-sun" id="theme-icon"/></svg>
         </button>
@@ -829,12 +1018,12 @@ td.num { font-family: var(--mono); text-align: right; }
       <section class="pane active" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
         <div class="stack">
           <div class="tiles" id="ov-tiles"></div>
-          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+          <div class="grid grid-2">
             <div class="card">
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>
                 <h3>Queue depth</h3><span class="spacer"></span>
-                <span class="status" id="ov-queue-status">—</span>
+                <span class="status" id="ov-queue-status">-</span>
               </div>
               <div class="bars" id="ov-queue"></div>
             </div>
@@ -842,19 +1031,19 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
                 <h3>Incidents by state</h3><span class="spacer"></span>
-                <span class="status" id="ov-incident-status">—</span>
+                <span class="status" id="ov-incident-status">-</span>
               </div>
               <div class="donut-wrap" id="ov-incidents"></div>
             </div>
           </div>
-          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+          <div class="grid grid-2">
             <div class="card">
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>
                 <h3>Watcher streams</h3><span class="spacer"></span>
-                <span class="status" id="ov-watch-status">—</span>
+                <span class="status" id="ov-watch-status">-</span>
               </div>
-              <div class="box" style="min-height:0"><table>
+              <div class="box flush"><table>
                 <thead><tr><th>resource</th><th>state</th><th>events</th><th>errors</th><th class="num">version</th></tr></thead>
                 <tbody id="ov-watchers"></tbody>
               </table></div>
@@ -863,13 +1052,13 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg>
                 <h3>Workers & transport</h3><span class="spacer"></span>
-                <span class="status" id="ov-worker-status">—</span>
+                <span class="status" id="ov-worker-status">-</span>
               </div>
               <div class="list" id="ov-workers"></div>
               <div id="ov-transport"></div>
             </div>
           </div>
-          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+          <div class="grid grid-2">
             <div class="card">
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
@@ -887,14 +1076,14 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="list" id="ov-policy"></div>
             </div>
           </div>
-          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+          <div class="grid grid-2">
             <div class="card">
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>
                 <h3>Health trend (1h)</h3><span class="spacer"></span>
-                <span class="status" id="ov-trend-status">—</span>
+                <span class="status" id="ov-trend-status">-</span>
               </div>
-              <div class="box" style="min-height: 120px; max-height: 120px; padding: var(--s4); display: flex; align-items: center; justify-content: center;">
+              <div class="box spark-box">
                 <svg class="sparkline" id="ov-sparkline" aria-label="Incident rate over last hour" width="100%" height="80"></svg>
               </div>
             </div>
@@ -902,7 +1091,7 @@ td.num { font-family: var(--mono); text-align: right; }
               <div class="card-head">
                 <svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg>
                 <h3>Health score</h3><span class="spacer"></span>
-                <span class="status" id="ov-score-status">—</span>
+                <span class="status" id="ov-score-status">-</span>
               </div>
               <div class="kv" id="ov-score"></div>
             </div>
@@ -915,7 +1104,7 @@ td.num { font-family: var(--mono); text-align: right; }
         <div class="stack">
           <div class="card">
             <div class="composer">
-              <textarea id="task" aria-label="Task for the agent" placeholder="Ask Auton to inspect, diagnose or change something — e.g. "Why is api-1 crashlooping in auton-apps? Summarise the evidence.""></textarea>
+              <textarea id="task" aria-label="Task for the agent" placeholder="Ask Auton to inspect, diagnose or change something, e.g. 'Why is api-1 crashlooping in auton-apps? Summarise the evidence.'"></textarea>
               <div class="composer-foot">
                 <button class="primary" id="run"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg>Run task</button>
                 <button class="danger hidden" id="cancel"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-stop"/></svg>Cancel</button>
@@ -961,17 +1150,29 @@ td.num { font-family: var(--mono); text-align: right; }
           <div class="card">
             <div class="row">
               <div class="section-title"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-filter"/></svg>Filter</div>
-              <select id="incident-filter" style="width:auto" aria-label="Incident status">
-                <option value="">all statuses</option>
-                <option value="needs_human">needs human</option>
-                <option value="resolved">resolved</option>
-                <option value="failed">failed</option>
-                <option value="detected">detected</option>
-                <option value="acting">acting</option>
-              </select>
-              <select id="incident-cause-filter" style="width:auto" aria-label="Incident cause">
-                <option value="">all causes</option>
-              </select>
+              <div class="combo" id="incident-filter" data-combo>
+                <button type="button" class="combo-trigger" id="incident-filter-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="incident-filter-list" aria-label="Incident status">
+                  <span class="combo-value" id="incident-filter-value">all statuses</span>
+                  <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="combo-list" id="incident-filter-list" role="listbox" aria-label="Incident status" hidden>
+                  <li class="combo-opt" role="option" data-value="">all statuses</li>
+                  <li class="combo-opt" role="option" data-value="needs_human">needs human</li>
+                  <li class="combo-opt" role="option" data-value="resolved">resolved</li>
+                  <li class="combo-opt" role="option" data-value="failed">failed</li>
+                  <li class="combo-opt" role="option" data-value="detected">detected</li>
+                  <li class="combo-opt" role="option" data-value="acting">acting</li>
+                </ul>
+              </div>
+              <div class="combo" id="incident-cause-filter" data-combo>
+                <button type="button" class="combo-trigger" id="incident-cause-filter-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="incident-cause-filter-list" aria-label="Incident cause">
+                  <span class="combo-value" id="incident-cause-filter-value">all causes</span>
+                  <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="combo-list" id="incident-cause-filter-list" role="listbox" aria-label="Incident cause" hidden>
+                  <li class="combo-opt" role="option" data-value="">all causes</li>
+                </ul>
+              </div>
               <button id="incident-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
               <span class="status" id="incident-status" role="status" aria-live="polite"></span>
             </div>
@@ -985,23 +1186,35 @@ td.num { font-family: var(--mono); text-align: right; }
         <div class="stack">
           <div class="card">
             <div class="row">
-              <select id="task-queue" style="width:auto" aria-label="Queue">
-                <option value="">all queues</option>
-                <option value="repair">repair (scanner + manual)</option>
-                <option value="agent">agent (LLM)</option>
-              </select>
-              <select id="task-status" style="width:auto" aria-label="Status">
-                <option value="">all statuses</option>
-                <option value="queued">queued</option>
-                <option value="running">running</option>
-                <option value="resolved">resolved</option>
-                <option value="needs_human">needs human</option>
-                <option value="failed">failed</option>
-                <option value="skipped">skipped</option>
-                <option value="done">done (agent)</option>
-                <option value="error">error (agent)</option>
-                <option value="cancelled">cancelled</option>
-              </select>
+              <div class="combo" id="task-queue" data-combo>
+                <button type="button" class="combo-trigger" id="task-queue-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="task-queue-list" aria-label="Queue">
+                  <span class="combo-value" id="task-queue-value">all queues</span>
+                  <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="combo-list" id="task-queue-list" role="listbox" aria-label="Queue" hidden>
+                  <li class="combo-opt" role="option" data-value="">all queues</li>
+                  <li class="combo-opt" role="option" data-value="repair">repair (scanner + manual)</li>
+                  <li class="combo-opt" role="option" data-value="agent">agent (LLM)</li>
+                </ul>
+              </div>
+              <div class="combo" id="task-status" data-combo>
+                <button type="button" class="combo-trigger" id="task-status-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="task-status-list" aria-label="Status">
+                  <span class="combo-value" id="task-status-value">all statuses</span>
+                  <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="combo-list" id="task-status-list" role="listbox" aria-label="Status" hidden>
+                  <li class="combo-opt" role="option" data-value="">all statuses</li>
+                  <li class="combo-opt" role="option" data-value="queued">queued</li>
+                  <li class="combo-opt" role="option" data-value="running">running</li>
+                  <li class="combo-opt" role="option" data-value="resolved">resolved</li>
+                  <li class="combo-opt" role="option" data-value="needs_human">needs human</li>
+                  <li class="combo-opt" role="option" data-value="failed">failed</li>
+                  <li class="combo-opt" role="option" data-value="skipped">skipped</li>
+                  <li class="combo-opt" role="option" data-value="done">done (agent)</li>
+                  <li class="combo-opt" role="option" data-value="error">error (agent)</li>
+                  <li class="combo-opt" role="option" data-value="cancelled">cancelled</li>
+                </ul>
+              </div>
               <button id="task-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
               <span class="status" id="task-status-line" role="status" aria-live="polite"></span>
             </div>
@@ -1021,27 +1234,41 @@ td.num { font-family: var(--mono); text-align: right; }
               scheduling and PVC problems stay report-only.
             </p>
             <div class="row">
-              <label><span class="lbl">kind</span>
-                <select id="m-kind">
-                  <option value="Pod">Pod</option>
-                  <option value="Deployment">Deployment</option>
-                  <option value="StatefulSet">StatefulSet</option>
-                  <option value="PersistentVolumeClaim">PersistentVolumeClaim</option>
-                </select>
-              </label>
+              <div class="field">
+                <span class="lbl" id="m-kind-label">kind</span>
+                <div class="combo" id="m-kind" data-combo>
+                  <button type="button" class="combo-trigger" id="m-kind-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="m-kind-list" aria-labelledby="m-kind-label m-kind-value">
+                    <span class="combo-value" id="m-kind-value">Pod</span>
+                    <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button>
+                  <ul class="combo-list" id="m-kind-list" role="listbox" aria-labelledby="m-kind-label" hidden>
+                    <li class="combo-opt" role="option" data-value="Pod">Pod</li>
+                    <li class="combo-opt" role="option" data-value="Deployment">Deployment</li>
+                    <li class="combo-opt" role="option" data-value="StatefulSet">StatefulSet</li>
+                    <li class="combo-opt" role="option" data-value="PersistentVolumeClaim">PersistentVolumeClaim</li>
+                  </ul>
+                </div>
+              </div>
               <label><span class="lbl">name</span>
                 <input id="m-name" placeholder="api-1" autocomplete="off">
               </label>
               <label><span class="lbl">namespace</span>
                 <input id="m-ns" value="auton-apps" autocomplete="off">
               </label>
-              <label><span class="lbl">cause</span>
-                <select id="m-cause"></select>
-              </label>
+              <div class="field">
+                <span class="lbl" id="m-cause-label">cause</span>
+                <div class="combo" id="m-cause" data-combo>
+                  <button type="button" class="combo-trigger" id="m-cause-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="m-cause-list" aria-labelledby="m-cause-label m-cause-value">
+                    <span class="combo-value" id="m-cause-value">…</span>
+                    <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button>
+                  <ul class="combo-list" id="m-cause-list" role="listbox" aria-labelledby="m-cause-label" hidden></ul>
+                </div>
+              </div>
             </div>
             <div class="row">
-              <label style="flex-direction:row;align-items:center;gap:6px;min-width:0;flex:0">
-                <input id="m-force" type="checkbox" checked style="width:auto">
+              <label class="check-row">
+                <input id="m-force" type="checkbox" checked>
                 ignore cooldown (budget still applies)
               </label>
               <button class="primary" id="m-submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg>Queue repair</button>
@@ -1056,14 +1283,20 @@ td.num { font-family: var(--mono); text-align: right; }
         <div class="stack">
           <div class="card">
             <div class="row">
-              <select id="approval-filter" style="width:auto" aria-label="Approval status">
-                <option value="pending">pending</option>
-                <option value="">all</option>
-                <option value="approved">approved</option>
-                <option value="rejected">rejected</option>
-                <option value="executed">executed</option>
-                <option value="expired">expired</option>
-              </select>
+              <div class="combo" id="approval-filter" data-combo>
+                <button type="button" class="combo-trigger" id="approval-filter-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="approval-filter-list" aria-label="Approval status">
+                  <span class="combo-value" id="approval-filter-value">pending</span>
+                  <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="combo-list" id="approval-filter-list" role="listbox" aria-label="Approval status" hidden>
+                  <li class="combo-opt" role="option" data-value="pending">pending</li>
+                  <li class="combo-opt" role="option" data-value="">all</li>
+                  <li class="combo-opt" role="option" data-value="approved">approved</li>
+                  <li class="combo-opt" role="option" data-value="rejected">rejected</li>
+                  <li class="combo-opt" role="option" data-value="executed">executed</li>
+                  <li class="combo-opt" role="option" data-value="expired">expired</li>
+                </ul>
+              </div>
               <button id="approval-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
               <span class="status" id="approval-status" role="status" aria-live="polite"></span>
             </div>
@@ -1081,18 +1314,25 @@ td.num { font-family: var(--mono); text-align: right; }
               <span class="status" id="policy-status" role="status" aria-live="polite"></span>
             </div>
             <div class="row">
-              <label><span class="lbl">mode</span>
-                <select id="policy-mode">
-                  <option value="">…</option>
-                  <option value="disabled">disabled</option>
-                  <option value="observe-only">observe-only</option>
-                  <option value="safe-auto">safe-auto</option>
-                  <option value="approval-required">approval-required</option>
-                </select>
-              </label>
+              <div class="field">
+                <span class="lbl" id="policy-mode-label">mode</span>
+                <div class="combo" id="policy-mode" data-combo>
+                  <button type="button" class="combo-trigger" id="policy-mode-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="policy-mode-list" aria-labelledby="policy-mode-label policy-mode-value">
+                    <span class="combo-value" id="policy-mode-value">…</span>
+                    <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button>
+                  <ul class="combo-list" id="policy-mode-list" role="listbox" aria-labelledby="policy-mode-label" hidden>
+                    <li class="combo-opt" role="option" data-value="">…</li>
+                    <li class="combo-opt" role="option" data-value="disabled">disabled</li>
+                    <li class="combo-opt" role="option" data-value="observe-only">observe-only</li>
+                    <li class="combo-opt" role="option" data-value="safe-auto">safe-auto</li>
+                    <li class="combo-opt" role="option" data-value="approval-required">approval-required</li>
+                  </ul>
+                </div>
+              </div>
               <button id="policy-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
             </div>
-            <div class="box" style="min-height:0"><pre id="policy-view">…</pre></div>
+            <div class="box flush"><pre id="policy-view">…</pre></div>
           </div>
         </div>
       </section>
@@ -1113,7 +1353,7 @@ td.num { font-family: var(--mono); text-align: right; }
               the platform more cautious or tune a bounded number: a bigger OOM bump, a
               higher tier (a human has to approve), a longer cooldown, a smaller
               per-resource budget, or a quarantine. It never widens permissions, never
-              lowers a tier and never changes the action — and every adaptation is
+              lowers a tier and never changes the action, and every adaptation is
               written to the audit log before it is applied.
             </p>
             <div class="list" id="learning-profiles"></div>
@@ -1123,7 +1363,7 @@ td.num { font-family: var(--mono); text-align: right; }
               <svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>
               <h3>Repair outcomes</h3>
             </div>
-            <div class="box" style="min-height:0"><pre id="learning-outcomes">—</pre></div>
+            <div class="box flush"><pre id="learning-outcomes">-</pre></div>
           </div>
         </div>
       </section>
@@ -1137,7 +1377,7 @@ td.num { font-family: var(--mono); text-align: right; }
             <button id="audit-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
             <span class="status" id="audit-status" role="status" aria-live="polite"></span>
           </div>
-          <div class="box" style="min-height:0;max-height:70vh">
+          <div class="box tall">
             <table>
               <thead><tr><th>time</th><th>action</th><th>target</th><th>phase</th><th>incident</th><th>audit id</th></tr></thead>
               <tbody id="audit-body"></tbody>
@@ -1156,9 +1396,16 @@ td.num { font-family: var(--mono); text-align: right; }
               <span class="status" id="provider-status" role="status" aria-live="polite"></span>
             </div>
             <div class="row">
-              <label><span class="lbl">Provider</span>
-                <select id="p-provider"></select>
-              </label>
+              <div class="field">
+                <span class="lbl" id="p-provider-label">Provider</span>
+                <div class="combo" id="p-provider" data-combo>
+                  <button type="button" class="combo-trigger" id="p-provider-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="p-provider-list" aria-labelledby="p-provider-label p-provider-value">
+                    <span class="combo-value" id="p-provider-value">…</span>
+                    <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button>
+                  <ul class="combo-list" id="p-provider-list" role="listbox" aria-labelledby="p-provider-label" hidden></ul>
+                </div>
+              </div>
               <label><span class="lbl">Model</span>
                 <input id="p-model" placeholder="qwen2.5-coder:7b-instruct">
               </label>
@@ -1170,13 +1417,20 @@ td.num { font-family: var(--mono); text-align: right; }
               <label><span class="lbl">Max tokens</span>
                 <input id="p-tokens" type="number" min="64" max="8192" step="1">
               </label>
-              <label><span class="lbl">Data policy</span>
-                <select id="p-policy">
-                  <option value="redact">redact — mask secrets before leaving the cluster</option>
-                  <option value="allow">allow — send messages unchanged</option>
-                  <option value="local-only">local-only — refuse remote providers</option>
-                </select>
-              </label>
+              <div class="field">
+                <span class="lbl" id="p-policy-label">Data policy</span>
+                <div class="combo" id="p-policy" data-combo>
+                  <button type="button" class="combo-trigger" id="p-policy-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="p-policy-list" aria-labelledby="p-policy-label p-policy-value">
+                    <span class="combo-value" id="p-policy-value">redact · mask secrets before leaving the cluster</span>
+                    <svg class="ic ic-sm combo-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                  </button>
+                  <ul class="combo-list" id="p-policy-list" role="listbox" aria-labelledby="p-policy-label" hidden>
+                    <li class="combo-opt" role="option" data-value="redact">redact · mask secrets before leaving the cluster</li>
+                    <li class="combo-opt" role="option" data-value="allow">allow · send messages unchanged</li>
+                    <li class="combo-opt" role="option" data-value="local-only">local-only · refuse remote providers</li>
+                  </ul>
+                </div>
+              </div>
             </div>
             <div class="row keyrow">
               <label><span class="lbl">API key (write-only)</span>
@@ -1192,14 +1446,14 @@ td.num { font-family: var(--mono); text-align: right; }
               <button id="provider-reload"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
             </div>
             <p class="meta">
-              Switching to a remote provider disables the local model completely — there
+              Switching to a remote provider disables the local model completely: there
               is no fallback. <code>local-only</code> refuses remote providers, and a
               remote provider without a key is rejected. The key is never returned by
               the API; changes are written to the <code>auton-model-config</code>
               ConfigMap and the <code>auton-model</code> Secret and audited without the
               key value.
             </p>
-            <div class="box" style="min-height:0"><pre id="provider-json">—</pre></div>
+            <div class="box flush"><pre id="provider-json">-</pre></div>
           </div>
         </div>
       </section>
@@ -1213,8 +1467,8 @@ td.num { font-family: var(--mono); text-align: right; }
     <h2 id="auth-modal-title">API access token</h2>
     <p>
       The page you are looking at contains no data and is served without a
-      token. Everything that <em>does</em> something — running a task, reading
-      incidents or audit records, changing provider settings — goes through an
+      token. Everything that <em>does</em> something (running a task, reading
+      incidents or audit records, changing provider settings) goes through an
       API that can execute shell commands and patch workloads in your cluster.
       That is why it requires a bearer token.
     </p>
@@ -1267,28 +1521,28 @@ td.num { font-family: var(--mono); text-align: right; }
 "use strict";
 
 /* ==========================================================================
-   Auton console — application script
+   Auton console · application script
    --------------------------------------------------------------------------
    One file, no bundler, no CDN, no external asset. Everything below talks
    to the same origin only:
 
-     /health                    open   — platform status
-     /auth/check                token  — validate the bearer token
-     /provider, /provider/test  token  — read / write the model settings
-     /provider/key              token  — DELETE the stored key
-     /incidents[/{id}]          token  — incident records
-     /approvals[/{id}]          token  — approval requests
-     /approvals/{id}/approve    token  — POST approve | reject
-     /approvals/{id}/patch-preview token — patch preview
-     /incidents/{id}/patch-preview token — patch preview
-     /tasks, /tasks/stats       token  — queue, workers, watcher health
-     /tasks/{id}                token  — one task with its log
-     /audit                     token  — the write-ahead audit log
-     /policy                    token  — the effective policy
-     /learning                  token  — outcomes, profiles, limits
-     /run?async=1               token  — queue an agent job
-     /jobs/{id}                 token  — poll a job
-     /jobs/{id}/events          token  — SSE log stream
+     /health                    open   · platform status
+     /auth/check                token  · validate the bearer token
+     /provider, /provider/test  token  · read / write the model settings
+     /provider/key              token  · DELETE the stored key
+     /incidents[/{id}]          token  · incident records
+     /approvals[/{id}]          token  · approval requests
+     /approvals/{id}/approve    token  · POST approve | reject
+     /approvals/{id}/patch-preview token · patch preview
+     /incidents/{id}/patch-preview token · patch preview
+     /tasks, /tasks/stats       token  · queue, workers, watcher health
+     /tasks/{id}                token  · one task with its log
+     /audit                     token  · the write-ahead audit log
+     /policy                    token  · the effective policy
+     /learning                  token  · outcomes, profiles, limits
+     /run?async=1               token  · queue an agent job
+     /jobs/{id}                 token  · poll a job
+     /jobs/{id}/events          token  · SSE log stream
    ========================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -1382,6 +1636,241 @@ function svgNode(name, attrs) {
   return node;
 }
 
+/* -- custom comboboxes (no native select) --------------------------------- */
+
+function comboNormalizeOption(option) {
+  if (typeof option === "string") return { value: option, label: option };
+  return {
+    value: option.value === undefined || option.value === null ? "" : String(option.value),
+    label: option.label === undefined || option.label === null
+      ? String(option.value === undefined || option.value === null ? "" : option.value)
+      : String(option.label),
+  };
+}
+
+function renderComboOptions(wrapper) {
+  const st = wrapper._combo;
+  if (!st) return;
+  st.list.innerHTML = "";
+  st.options.forEach((option, index) => {
+    const li = el("li", "combo-opt", option.label);
+    li.id = wrapper.id + "-opt-" + index;
+    li.setAttribute("role", "option");
+    li.dataset.value = option.value;
+    li.setAttribute("aria-selected", option.value === st.value ? "true" : "false");
+    st.list.appendChild(li);
+  });
+  if (st.open) updateComboActive(wrapper);
+}
+
+function syncCombo(wrapper) {
+  const st = wrapper._combo;
+  if (!st) return;
+  const current = st.options.find((option) => option.value === st.value);
+  if (current) st.valueSpan.textContent = current.label;
+  else if (st.options.length) st.valueSpan.textContent = "";
+  $$(".combo-opt", st.list).forEach((li) => {
+    li.setAttribute("aria-selected", li.dataset.value === st.value ? "true" : "false");
+  });
+  if (st.open) updateComboActive(wrapper);
+}
+
+function updateComboActive(wrapper) {
+  const st = wrapper._combo;
+  if (!st) return;
+  const options = $$(".combo-opt", st.list);
+  if (!options.length) {
+    st.trigger.removeAttribute("aria-activedescendant");
+    return;
+  }
+  st.active = Math.max(0, Math.min(st.active, options.length - 1));
+  options.forEach((li, index) => {
+    const active = index === st.active;
+    li.classList.toggle("active", active);
+    if (active) {
+      st.trigger.setAttribute("aria-activedescendant", li.id);
+      li.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
+function closeCombo(wrapper, restoreFocus) {
+  const st = wrapper._combo;
+  if (!st) return;
+  if (!st.open) {
+    if (restoreFocus) st.trigger.focus();
+    return;
+  }
+  st.open = false;
+  st.list.hidden = true;
+  wrapper.classList.remove("open");
+  st.trigger.setAttribute("aria-expanded", "false");
+  st.trigger.removeAttribute("aria-activedescendant");
+  $$(".combo-opt", st.list).forEach((li) => li.classList.remove("active"));
+  if (restoreFocus) st.trigger.focus();
+}
+
+function closeOpenCombos(except) {
+  $$(".combo[data-combo]").forEach((wrapper) => {
+    if (wrapper !== except && wrapper._combo && wrapper._combo.open) {
+      closeCombo(wrapper, false);
+    }
+  });
+}
+
+function openCombo(wrapper) {
+  const st = wrapper._combo;
+  if (!st || st.open) return;
+  closeOpenCombos(wrapper);
+  st.open = true;
+  st.list.hidden = false;
+  wrapper.classList.add("open");
+  st.trigger.setAttribute("aria-expanded", "true");
+  const selectedIndex = st.options.findIndex((option) => option.value === st.value);
+  st.active = selectedIndex >= 0 ? selectedIndex : 0;
+  updateComboActive(wrapper);
+  st.trigger.focus();
+}
+
+function syncComboActiveOnly(wrapper) {
+  const st = wrapper._combo;
+  if (!st) return;
+  if (st.options.length) st.active = Math.max(0, Math.min(st.active, st.options.length - 1));
+  updateComboActive(wrapper);
+}
+
+function setComboValue(wrapper, value, emit) {
+  const st = wrapper._combo;
+  if (!st) return;
+  const requested = value === undefined || value === null ? "" : String(value);
+  let option = st.options.find((item) => item.value === requested);
+  if (!option && st.options.length) option = st.options[0];
+  const next = option ? option.value : requested;
+  const changed = next !== st.value;
+  st.value = next;
+  syncCombo(wrapper);
+  if (emit && changed) wrapper.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function setComboOptions(wrapper, options) {
+  const st = wrapper._combo;
+  if (!st) return;
+  st.options = (options || []).map(comboNormalizeOption);
+  if (!st.options.some((option) => option.value === st.value)) {
+    st.value = st.options.length ? st.options[0].value : "";
+  }
+  renderComboOptions(wrapper);
+  syncCombo(wrapper);
+}
+
+function selectComboOption(wrapper, value) {
+  setComboValue(wrapper, value, true);
+  closeCombo(wrapper, true);
+}
+
+function comboTypeahead(wrapper, char) {
+  const st = wrapper._combo;
+  if (!st || !st.options.length) return;
+  st.typeBuffer += char.toLowerCase();
+  clearTimeout(st.typeTimer);
+  st.typeTimer = setTimeout(() => { st.typeBuffer = ""; }, 700);
+  const start = st.open ? st.active + 1 : 0;
+  for (let i = 0; i < st.options.length; i += 1) {
+    const index = (start + i) % st.options.length;
+    if (st.options[index].label.toLowerCase().startsWith(st.typeBuffer)) {
+      if (!st.open) {
+        openCombo(wrapper);
+        st.active = index;
+        updateComboActive(wrapper);
+      } else {
+        st.active = index;
+        updateComboActive(wrapper);
+      }
+      return;
+    }
+  }
+}
+
+function initCombos() {
+  $$(".combo[data-combo]").forEach((wrapper) => {
+    const trigger = wrapper.querySelector(".combo-trigger");
+    const list = wrapper.querySelector(".combo-list");
+    const valueSpan = wrapper.querySelector(".combo-value");
+    if (!trigger || !list || !valueSpan) return;
+    const options = $$(".combo-opt", list).map((li) => ({
+      value: li.dataset.value !== undefined ? li.dataset.value : li.textContent.trim(),
+      label: li.textContent.trim(),
+    }));
+    const st = {
+      open: false, options, value: options.length ? options[0].value : "",
+      active: 0, trigger, list, valueSpan, typeBuffer: "", typeTimer: null,
+    };
+    wrapper._combo = st;
+    Object.defineProperty(wrapper, "value", {
+      configurable: true,
+      get() { return st.value; },
+      set(next) { setComboValue(wrapper, next, false); },
+    });
+
+    trigger.addEventListener("click", () => {
+      if (st.open) closeCombo(wrapper, true);
+      else openCombo(wrapper);
+    });
+    trigger.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (!st.open) {
+          openCombo(wrapper);
+          if (!st.options.length) return;
+        }
+        const delta = ev.key === "ArrowDown" ? 1 : -1;
+        st.active = (st.active + delta + st.options.length) % st.options.length;
+        syncComboActiveOnly(wrapper);
+      } else if (ev.key === "Home" && st.open) {
+        ev.preventDefault();
+        st.active = 0;
+        syncComboActiveOnly(wrapper);
+      } else if (ev.key === "End" && st.open) {
+        ev.preventDefault();
+        st.active = st.options.length - 1;
+        syncComboActiveOnly(wrapper);
+      } else if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        if (!st.open) openCombo(wrapper);
+        else if (st.options.length) selectComboOption(wrapper, st.options[st.active].value);
+      } else if (ev.key === "Escape" && st.open) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeCombo(wrapper, true);
+      } else if (ev.key === "Tab" && st.open) {
+        closeCombo(wrapper, false);
+      } else if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== " ") {
+        ev.preventDefault();
+        comboTypeahead(wrapper, ev.key);
+      }
+    });
+    trigger.addEventListener("keyup", (ev) => {
+      if (ev.key === " ") ev.preventDefault();
+    });
+    list.addEventListener("click", (ev) => {
+      const option = ev.target.closest ? ev.target.closest(".combo-opt") : null;
+      if (!option) return;
+      ev.preventDefault();
+      selectComboOption(wrapper, option.dataset.value);
+    });
+    renderComboOptions(wrapper);
+    syncCombo(wrapper);
+  });
+
+  document.addEventListener("pointerdown", (ev) => {
+    $$(".combo[data-combo]").forEach((wrapper) => {
+      if (wrapper._combo && wrapper._combo.open && !wrapper.contains(ev.target)) {
+        closeCombo(wrapper, false);
+      }
+    });
+  });
+}
+
 /* -- toasts --------------------------------------------------------------- */
 
 function toast(message, kind) {
@@ -1433,7 +1922,7 @@ function renderAuth() {
     chip.classList.toggle("warn", state.auth !== "off" && !!state.token && !state.verified);
     chip.title = state.auth === "off"
       ? "Authentication is disabled on this server (local development)"
-      : "Bearer token for the API — click API access to change it";
+      : "Bearer token for the API · click API access to change it";
   }
   const banner = $("auth-banner");
   if (banner) {
@@ -1446,7 +1935,15 @@ function setTokenMsg(text, bad) {
   setStatus($("token-msg"), text, bad);
 }
 
-function openAuthModal(reason) {
+const dialogReturnFocus = new WeakMap();
+
+function visibleFocusTarget(node) {
+  if (!node || node === document.body || typeof node.focus !== "function") return null;
+  if (node.offsetParent === null && getComputedStyle(node).position !== "fixed") return null;
+  return node;
+}
+
+function openAuthModal(reason, trigger) {
   if (state.auth === "off") {
     toast("This server runs with authentication disabled.");
     return;
@@ -1457,13 +1954,19 @@ function openAuthModal(reason) {
     ? "Stored token was not accepted. Paste a fresh one."
     : ""), !!reason);
   const modal = $("auth-modal");
-  if (modal) modal.classList.remove("hidden");
+  if (!modal) return;
+  const opener = visibleFocusTarget(trigger) || visibleFocusTarget(document.activeElement) || $("token-btn");
+  if (opener) dialogReturnFocus.set(modal, opener);
+  modal.classList.remove("hidden");
   if (input) setTimeout(() => input.focus(), 30);
 }
 
 function closeAuthModal() {
   const modal = $("auth-modal");
-  if (modal) modal.classList.add("hidden");
+  if (!modal || modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  const opener = dialogReturnFocus.get(modal);
+  if (opener && document.contains(opener)) opener.focus();
 }
 
 function saveToken(value, verified) {
@@ -1529,10 +2032,12 @@ async function apiJson(path, opts) {
   return body;
 }
 
+let booting = true;
+
 function tokenGuard(statusEl) {
   if (!needsToken()) return false;
-  setStatus(statusEl, "Token required — click 'API access'.", true);
-  openAuthModal("");
+  setStatus(statusEl, "Token required; click 'API access'.", true);
+  if (!booting) openAuthModal("");
   return true;
 }
 
@@ -1545,8 +2050,8 @@ async function refreshHealth() {
     $("health-dot").className = "dot ok";
     $("health-text").textContent = h.status === "ok" ? "API ok"
       : (h.status || "degraded");
-    $("provider-name").textContent = h.provider || "—";
-    $("model-name").textContent = h.model || "—";
+    $("provider-name").textContent = h.provider || "-";
+    $("model-name").textContent = h.model || "-";
     const wasOff = state.auth === "off";
     state.auth = h.auth || "bearer";
     if (wasOff !== (state.auth === "off")) renderAuth();
@@ -1911,20 +2416,18 @@ async function loadOverview() {
   // collect causes for filter
   list.forEach((rec) => { if (rec.cause) state.incidentCauses.add(rec.cause); });
   const causeSelect = $("incident-cause-filter");
-  if (causeSelect.options.length <= 1) {
-    [...state.incidentCauses].sort().forEach((cause) => {
-      const opt = el("option", null, cause);
-      opt.value = cause;
-      causeSelect.appendChild(opt);
-    });
-  }
+  const causeOptions = [{ value: "", label: "all causes" }];
+  [...state.incidentCauses].sort().forEach((cause) => {
+    causeOptions.push({ value: cause, label: cause });
+  });
+  setComboOptions(causeSelect, causeOptions);
 
   tiles.innerHTML = "";
-  tiles.appendChild(tile("Platform", health.status === "ok" ? "healthy" : (health.status || "—"),
+  tiles.appendChild(tile("Platform", health.status === "ok" ? "healthy" : (health.status || "-"),
     [health.provider, health.model].filter(Boolean).join(" · "),
     health.status === "ok" ? "ok" : "warn", "i-activity"));
   tiles.appendChild(tile("Queue", queueTotal,
-    [(stats && stats.backend) || "—", health.queue_auth
+    [(stats && stats.backend) || "-", health.queue_auth
       ? "auth " + health.queue_auth : ""].filter(Boolean).join(" · "),
     "", "i-db"));
   tiles.appendChild(tile("Open incidents", openIncidents.length,
@@ -1957,9 +2460,9 @@ async function loadOverview() {
   const oldest = stats && stats.oldest_queued;
   const queueFoot = el("div", "item-meta");
   queueFoot.appendChild(el("span", null, "budget " + budgetUsed + "/h"));
-  queueFoot.appendChild(el("span", null, "oldest queued " + (oldest ? relTime(oldest) : "—")));
+  queueFoot.appendChild(el("span", null, "oldest queued " + (oldest ? relTime(oldest) : "-")));
   queueHost.appendChild(queueFoot);
-  setStatus($("ov-queue-status"), (stats && stats.backend) || "—");
+  setStatus($("ov-queue-status"), (stats && stats.backend) || "-");
 
   // -- incidents donut ----------------------------------------------------
   const incidentHost = $("ov-incidents");
@@ -2002,7 +2505,7 @@ async function loadOverview() {
   watchBody.innerHTML = "";
   if (!watchers.length) {
     const row = el("tr");
-    const cell = el("td", null, "No watcher streams published — the scanner is polling.");
+    const cell = el("td", null, "No watcher streams published · the scanner is polling.");
     cell.colSpan = 5;
     cell.style.color = "var(--text-faint)";
     row.appendChild(cell);
@@ -2019,7 +2522,7 @@ async function loadOverview() {
       row.appendChild(stateCell);
       row.appendChild(el("td", "num", num(w.events)));
       row.appendChild(el("td", "num", num(w.errors) + num(w.forbidden)));
-      row.appendChild(el("td", "num", String(w.resource_version || "—")));
+      row.appendChild(el("td", "num", String(w.resource_version || "-")));
       watchBody.appendChild(row);
     });
   }
@@ -2045,7 +2548,7 @@ async function loadOverview() {
       const meta = el("div", "item-meta");
       meta.appendChild(el("span", null,
         "heartbeat " + (worker.age !== null && worker.age !== undefined
-          ? relTime(Date.now() / 1000 - num(worker.age)) : "—")));
+          ? relTime(Date.now() / 1000 - num(worker.age)) : "-")));
       row.appendChild(meta);
       workerHost.appendChild(row);
     });
@@ -2724,7 +3227,7 @@ async function decideApproval(id, approve) {
       }),
     });
     setStatus($("approval-status"), data.ok ? (approve ? "approved" : "rejected") : "failed");
-    toast(approve ? "Approval accepted — the repair is queued." : "Approval rejected.",
+    toast(approve ? "Approval accepted · the repair is queued." : "Approval rejected.",
       data.ok ? "good" : "bad");
     loadApprovals();
   } catch (e) {
@@ -2793,13 +3296,11 @@ function renderTaskStats(stats) {
 }
 
 function fillCauses(causes) {
-  const select = $("m-cause");
-  if (!causes || select.options.length > 0) return;
-  Object.keys(causes).sort().forEach((cause) => {
-    const opt = el("option", null, cause + " (" + causes[cause] + ")");
-    opt.value = cause;
-    select.appendChild(opt);
-  });
+  const combo = $("m-cause");
+  if (!causes || (combo._combo && combo._combo.options.length > 0)) return;
+  setComboOptions(combo, Object.keys(causes).sort().map((cause) => ({
+    value: cause, label: cause + " (" + causes[cause] + ")",
+  })));
 }
 
 function taskRow(task) {
@@ -3042,15 +3543,13 @@ function providerDefaults(name) {
 
 function fillProviderForm(p) {
   if (!p) return;
-  const select = $("p-provider");
-  if (select.options.length === 0) {
-    (p.providers || []).forEach((name) => {
-      const opt = el("option", null, name);
-      opt.value = name;
-      select.appendChild(opt);
-    });
+  const combo = $("p-provider");
+  if (combo._combo.options.length === 0) {
+    setComboOptions(combo, (p.providers || []).map((name) => ({
+      value: name, label: name,
+    })));
   }
-  select.value = p.provider || "ollama";
+  combo.value = p.provider || "ollama";
   $("p-model").value = p.model || "";
   $("p-base").value = p.base_url || "";
   $("p-tokens").value = p.max_tokens || 1024;
@@ -3065,8 +3564,8 @@ async function loadProvider() {
     state.provider = p;
     fillProviderForm(p);
     $("provider-json").textContent = JSON.stringify(p, null, 2);
-    $("provider-name").textContent = p.provider || "—";
-    $("model-name").textContent = p.model || "—";
+    $("provider-name").textContent = p.provider || "-";
+    $("model-name").textContent = p.model || "-";
     const parts = [p.ok ? "loaded" : (p.error || "misconfigured")];
     if (p.api_key_set && p.api_key_hint) parts.push("key " + p.api_key_hint);
     else if (!p.local_model_enabled) parts.push("no API key");
@@ -3129,6 +3628,8 @@ function paletteCommands() {
 function openPalette() {
   const modal = $("palette-modal");
   if (!modal) return;
+  const opener = visibleFocusTarget(document.activeElement);
+  if (opener) dialogReturnFocus.set(modal, opener);
   state.palette.open = true;
   state.palette.index = 0;
   modal.classList.remove("hidden");
@@ -3139,8 +3640,11 @@ function openPalette() {
 
 function closePalette() {
   const modal = $("palette-modal");
-  if (modal) modal.classList.add("hidden");
+  if (!modal || modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
   state.palette.open = false;
+  const opener = dialogReturnFocus.get(modal);
+  if (opener && document.contains(opener)) opener.focus();
 }
 
 function renderPalette() {
@@ -3188,6 +3692,42 @@ function runPaletteSelection() {
   command.run();
 }
 
+/* -- dialog focus trap ---------------------------------------------------- */
+
+function activeDialog() {
+  const auth = $("auth-modal");
+  if (auth && !auth.classList.contains("hidden")) return auth;
+  const palette = $("palette-modal");
+  if (palette && !palette.classList.contains("hidden")) return palette;
+  return null;
+}
+
+function trapFocusTab(ev) {
+  if (ev.key !== "Tab") return;
+  const dialog = activeDialog();
+  if (!dialog) return;
+  const focusables = $$(
+    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
+    dialog
+  ).filter((node) => node.offsetParent !== null || getComputedStyle(node).position === "fixed");
+  if (!focusables.length) { ev.preventDefault(); return; }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (!dialog.contains(active)) {
+    ev.preventDefault();
+    first.focus();
+    return;
+  }
+  if (ev.shiftKey && active === first) {
+    ev.preventDefault();
+    last.focus();
+  } else if (!ev.shiftKey && active === last) {
+    ev.preventDefault();
+    first.focus();
+  }
+}
+
 /* ==========================================================================
    Wiring
    ========================================================================== */
@@ -3223,8 +3763,8 @@ function wire() {
   $("ov-goto-approvals").addEventListener("click", () => activateTab("approvals"));
 
   // -- auth ------------------------------------------------------------
-  $("token-btn").addEventListener("click", () => openAuthModal(""));
-  $("banner-token").addEventListener("click", () => openAuthModal(""));
+  $("token-btn").addEventListener("click", () => openAuthModal("", $("token-btn")));
+  $("banner-token").addEventListener("click", () => openAuthModal("", $("banner-token")));
   $("token-cancel").addEventListener("click", closeAuthModal);
   $("auth-modal").addEventListener("click", (ev) => {
     if (ev.target === $("auth-modal")) closeAuthModal();
@@ -3240,7 +3780,7 @@ function wire() {
       await navigator.clipboard.writeText($("token-cmd").textContent);
       setTokenMsg("Command copied.");
     } catch (_) {
-      setTokenMsg("Copy failed — select the command manually.", true);
+      setTokenMsg("Copy failed · select the command manually.", true);
     }
   });
   $("token-save").addEventListener("click", () => {
@@ -3382,8 +3922,8 @@ function wire() {
       state.provider = res;
       fillProviderForm(res);
       $("provider-json").textContent = JSON.stringify(res, null, 2);
-      $("provider-name").textContent = res.provider || "—";
-      $("model-name").textContent = res.model || "—";
+      $("provider-name").textContent = res.provider || "-";
+      $("model-name").textContent = res.model || "-";
       const applied = (res.applied || []).join(", ");
       const msg = ["saved", applied, res.api_key_change !== "unchanged"
         ? "key " + res.api_key_change : ""].filter(Boolean).join(" · ");
@@ -3428,6 +3968,7 @@ function wire() {
 
   // -- global keys -----------------------------------------------------
   document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") { trapFocusTab(ev); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
       ev.preventDefault();
       if (state.palette.open) closePalette();
@@ -3447,6 +3988,7 @@ function wire() {
    ========================================================================== */
 
 function boot() {
+  initCombos();
   applyTheme(state.theme);
   wire();
   renderAuth();
@@ -3457,6 +3999,7 @@ function boot() {
     renderAuth();
     verifyStoredToken();
     reloadTab();
+    booting = false;
   });
   setInterval(refreshHealth, 30000);
   setInterval(() => {
